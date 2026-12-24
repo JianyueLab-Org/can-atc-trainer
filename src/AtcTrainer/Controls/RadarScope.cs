@@ -81,7 +81,7 @@ public sealed class RadarScope : Control
         foreach (var a in _sim!.Aircraft)
         {
             if (_levels.TryGetValue(a, out var level) && level != a.AssignedAltitudeFt) _highlighted.Add(a);
-            else if (_highlighted.Contains(a) && level == a.AssignedAltitudeFt && a.VerticalSpeedFpm == 0 && a.AltitudeFt == level && !_pinned.Contains(a)) _highlighted.Remove(a);
+            else if (_highlighted.Contains(a) && level == a.AssignedAltitudeFt && (a.GlideslopeCaptured || a.VerticalSpeedFpm == 0 && a.AltitudeFt == level) && !_pinned.Contains(a)) _highlighted.Remove(a);
             _levels[a] = a.AssignedAltitudeFt;
         }
         foreach (var gone in _levels.Keys.Except(_sim.Aircraft).ToList()) { _levels.Remove(gone); _highlighted.Remove(gone); _pinned.Remove(gone); }

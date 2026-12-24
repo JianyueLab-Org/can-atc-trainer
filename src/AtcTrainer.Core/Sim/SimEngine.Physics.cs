@@ -470,7 +470,7 @@ public sealed partial class SimEngine
         p.Hold = null;
         p.CircleRemaining = 0;
         if (mode != LateralMode.Pattern) p.Pattern = null;
-        if (mode != LateralMode.Route) p.Crossings.Clear();
+        if (mode != LateralMode.Route) { p.Crossings.Clear(); p.ClimbViaFt = null; }
         if (p.TurnAltitudeFt is null) p.HoldHeadingTrue = ac.HeadingTrue;
     }
 

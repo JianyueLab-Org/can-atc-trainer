@@ -437,9 +437,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// <summary>加载要一两秒，期间又打开别的时作废先前那次。</summary>
     private int _opening;
 
-    public async Task OpenSectorAsync(string path)
+    public Task OpenSectorAsync(string path) => LoadSectorAsync(path, ++_opening);
+
+    private async Task LoadSectorAsync(string path, int ticket)
     {
-        var ticket = ++_opening;
         try
         {
             var extra = await NavDataAsync();
@@ -527,9 +528,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public async Task ReloadNavDataAsync()
     {
         _navData = null;
-        if (HasScenario && Settings.LastSector.Length == 0) await PrepareNavAsync(Sim.Scenario, ++_opening);
-        else if (Settings.LastSector.Length > 0) await OpenSectorAsync(Settings.LastSector);
-        else await NavDataAsync();
+        try
+        {
+            if (HasScenario && Settings.LastSector.Length == 0) await PrepareNavAsync(Sim.Scenario, ++_opening);
+            else if (Settings.LastSector.Length > 0) await OpenSectorAsync(Settings.LastSector);
+            else await NavDataAsync();
+        }
+        catch (Exception e) { Write($"导航数据加载失败：{e.Message}", kind: LogKind.Error); }
     }
 
     private static LatLon? ScenarioCenter(Scenario scenario) =>
@@ -539,10 +544,16 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private async Task PrepareNavAsync(Scenario scenario, int ticket)
     {
         if (Settings.LastSector.Length > 0 && !Sim.Nav.IsEmpty) return;
-        if (await NavDataAsync() is not { } data || ScenarioCenter(scenario) is not { } center) return;
+        // 启动时用户指定的扇区还没读完就开了剧本：先把它读完
+        if (File.Exists(Settings.LastSector) || Directory.Exists(Settings.LastSector))
+        {
+            await LoadSectorAsync(Settings.LastSector, ticket);
+            if (!Sim.Nav.IsEmpty || ticket != _opening) return;
+        }
+        if (await NavDataAsync() is not { } data || _client is not { } client || ScenarioCenter(scenario) is not { } center) return;
         var airport = scenario.Runways.Select(r => r.Airport).Concat(scenario.Aircraft.SelectMany(a => new[] { a.Plan?.Destination ?? "", a.Plan?.Departure ?? "" })
             .Where(a => data.Find(a, center) is { } p && Geo.DistanceNm(p.Position, center) < 60)).FirstOrDefault(a => a.Length > 0) ?? "";
-        var nav = await Task.Run(() => _client!.ProfileFor(airport) is { } profile ? ControllerProfile.Load(profile, data, center) : ControllerProfile.Around(data, center, "NavData"));
+        var nav = await Task.Run(() => client.ProfileFor(airport) is { } profile ? ControllerProfile.Load(profile, data, center) : ControllerProfile.Around(data, center, "NavData"));
         if (ticket != _opening) return;
         Sim.SetNav(nav);
         SectorTitle = nav.Name;

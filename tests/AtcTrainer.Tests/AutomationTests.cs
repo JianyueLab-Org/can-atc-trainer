@@ -153,4 +153,82 @@ public sealed class AutomationTests
         sim.Load(sim.Scenario);
         Assert.Equal(1, sim.Rate);
     }
+
+    private static void Run(SimEngine sim, int seconds) { for (var i = 0; i < seconds; i++) sim.Tick(TimeSpan.FromSeconds(1)); }
+
+    [Fact]
+    public void DescendViaStopsAnEarlierLowerDescent()
+    {
+        var (sim, ac) = Arrival(20000, 400, at40: new ProcedureAltitude(12000, '+'));
+        sim.Execute(ac, "D 3000FT");
+        Run(sim, 60);
+        Assert.True(sim.Execute(ac, "DVIA").Ok);
+        while (ac.RouteIndex < 2) { Run(sim, 1); Assert.True(ac.AltitudeFt > 11900, $"{ac.AltitudeFt:0}"); }
+        Assert.InRange(ac.AltitudeFt, 11900, 12300);
+    }
+
+    [Theory]
+    [InlineData("WAIT 30 D 180", 18000)]
+    [InlineData("WAIT 30 WAIT 5 S 230", 230)]
+    public void PendingOrdersKeepTheUnitsTheyWereGivenIn(string order, double expected)
+    {
+        var (sim, ac) = Arrival();
+        Assert.True(sim.Execute(ac, order).Ok);
+        sim.Units = new MetricUnits.MetresKmh();
+        Run(sim, 40);
+        Assert.Equal(expected, order.Contains('S') ? ac.AssignedIasKt!.Value : ac.AssignedAltitudeFt);
+        Assert.Equal("m-kmh", sim.Units.Id);
+    }
+
+    [Fact]
+    public void CrossingSpeedDoesNotDisableAutoSpeed()
+    {
+        var (sim, ac) = Arrival();
+        sim.Execute(ac, "AUTO");
+        Assert.True(sim.Execute(ac, "CFIX P40 120 240").Ok);
+        Until(sim, () => ac.RouteIndex == 2);
+        Assert.InRange(ac.IasKt, 225, 245);
+        Assert.InRange(ac.AltitudeFt, 11900, 12300);
+        Assert.Null(ac.AssignedIasKt);
+        Until(sim, () => Out(ac) < 14);
+        Assert.InRange(ac.IasKt, 170, 215);
+    }
+
+    [Fact]
+    public void ClimbViaLimitDoesNotOutliveItsRoute()
+    {
+        var (sim, ac) = Arrival(5000, 250, at40: new ProcedureAltitude(9000, '-'));
+        Assert.True(sim.Execute(ac, "CVIA 200").Ok);
+        sim.Execute(ac, "FH 020");
+        sim.Execute(ac, "DCT P40");
+        Assert.True(sim.Execute(ac, "CFIX P40 50").Ok);
+        Until(sim, () => ac.RouteIndex == 2);
+        Run(sim, 60);
+        Assert.Equal(5000, ac.AssignedAltitudeFt);
+    }
+
+    [Fact]
+    public void ClimbViaLevelsThenContinues()
+    {
+        var (sim, ac) = Arrival(5000, 250, at40: new ProcedureAltitude(9000, '-'));
+        sim.Execute(ac, "CVIA 200");
+        while (ac.RouteIndex < 2) { Run(sim, 1); Assert.True(ac.AltitudeFt <= 9001); }
+        Until(sim, () => ac.AltitudeFt > 15000);
+    }
+
+    [Fact]
+    public void AutoDescentLevelsOffInAHold()
+    {
+        var (sim, ac) = Arrival();
+        sim.Execute(ac, "AD");
+        Until(sim, () => ac.AltitudeFt < 20000);
+        Assert.True(sim.Execute(ac, "HOLD P60").Ok);
+        Run(sim, 90);
+        var level = ac.AltitudeFt;
+        Assert.InRange(level, 19000, 20000);
+        Run(sim, 300);
+        Assert.Equal(level, ac.AltitudeFt);
+        Assert.True(sim.Execute(ac, "RR").Ok);
+        Until(sim, () => ac.AltitudeFt < 10000); // 离开等待后接着自动下
+    }
 }

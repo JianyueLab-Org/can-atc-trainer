@@ -72,7 +72,7 @@ public static partial class BuiltInCommands
     {
         if (ac.AutoDescendFt is null) return Ok("自动下高没有打开");
         ac.AutoDescendFt = null;
-        if (ac.AssignedAltitudeFt < ac.AltitudeFt) ac.AssignedAltitudeFt = Math.Round(ac.AltitudeFt / 100) * 100;
+        SimEngine.LevelOff(ac);
         return Ok("自动下高已关闭，保持高度");
     }
 

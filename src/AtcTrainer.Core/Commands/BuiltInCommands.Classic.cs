@@ -68,6 +68,7 @@ public static partial class BuiltInCommands
             var speed = x.Sim.PilotOf(x.Aircraft!).Perf.ApproachIas;
             x.Aircraft!.AssignedIasKt = speed;
             x.Aircraft.AssignedMach = null;
+            x.Aircraft.AutoSpeed = false;
             x.Sim.DropTriggers(x.Aircraft, "spd");
             return Ok($"减到进近速度 {Spd(x.Sim, speed)}");
         }, NoArgs);
@@ -382,11 +383,12 @@ public static partial class BuiltInCommands
         double? limit = x.Args.Count == 1 && x.Sim.Units.TryParseAltitude(x.Args[0], out var feet) ? feet : null;
         // 上升时“不低于”不拦着机组，只有“不高于”和“正好”要先改平
         var planned = ac.Route.Skip(ac.RouteIndex).Where(l => l.Altitude is { } a && (down || a.Kind != '+'))
-            .Select(l => new Crossing(l, down ? Math.Max(l.Altitude!.Value.Feet, limit ?? 0) : Math.Min(l.Altitude!.Value.Feet, limit ?? 60000), null, down)).ToList();
+            .Select(l => new Crossing(l, down ? Math.Max(l.Altitude!.Value.Feet, limit ?? 0) : Math.Min(l.Altitude!.Value.Feet, limit ?? 60000), null, down) { FromProcedure = true }).ToList();
         if (planned.Count == 0) return Fail(down ? "前方航路没有程序高度，请用 CFIX 逐点指定，或用 AD 自动下高" : "前方航路没有要改平的程序高度，直接用 C 上升");
         StopAutoAltitude(x);
         x.Sim.PilotOf(ac).Crossings.AddRange(planned);
-        if (!down) x.Sim.PilotOf(ac).ClimbViaFt = limit;
+        if (down) SimEngine.LevelOff(ac); // 原来的指令高度可能比程序低，先改平再由过点高度决定何时下
+        else x.Sim.PilotOf(ac).ClimbViaFt = limit;
         var text = $"按程序{(down ? "下降" : "上升")}：{string.Join("，", planned.Select(c => $"{c.Leg.Name} {x.Sim.Units.FormatAltitude(c.AltitudeFt)}"))}";
         return x.Args.Count > 1 && CrossFix(x with { Args = x.Args.Skip(1).ToArray() }) is var fix ? fix.Ok ? Ok($"{text}；{fix.Message}") : fix : Ok(text);
     }

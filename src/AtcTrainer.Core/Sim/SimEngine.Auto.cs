@@ -29,7 +29,7 @@ public sealed partial class SimEngine
     }
 
     /// <summary>飞完航路后会自动进近。</summary>
-    public bool WillApproach(Aircraft ac) => _pilots.TryGetValue(ac, out var p) && p.RouteRunway is not null;
+    public bool WillApproach(Aircraft ac) => _pilots.TryGetValue(ac, out var p) && ac.Lateral == LateralMode.Route && p.RouteRunway is not null;
 
     private static bool OnRoute(Aircraft ac) =>
         ac.Lateral == LateralMode.Route || ac is { Lateral: LateralMode.Approach, LocalizerCaptured: false, AssignedHeadingMag: null };
@@ -46,11 +46,22 @@ public sealed partial class SimEngine
     internal void StartAutoDescent(Aircraft ac, double floor)
     {
         ac.AutoDescendFt = floor;
-        _pilots[ac].Crossings.RemoveAll(c => c.DescendOnly); // 程序高度由自动下高自己看
+        var p = _pilots[ac];
+        p.Crossings.RemoveAll(c => c.FromProcedure); // 程序高度由自动下高自己看
+        (p.ClimbViaFt, p.AutoTargetFt) = (null, null);
         ac.AssignedVsFpm = null;
         ac.Expedite = false;
-        if (ac.AssignedAltitudeFt < ac.AltitudeFt) ac.AssignedAltitudeFt = Math.Max(floor, Math.Round(ac.AltitudeFt / 100) * 100);
-        AutoDescend(ac, _pilots[ac]);
+        LevelOff(ac, floor);
+        AutoDescend(ac, p);
+    }
+
+    /// <summary>正在往下降的，改成在当前高度附近改平（留出改平要用的高度），不低于 floor。</summary>
+    internal static void LevelOff(Aircraft ac, double floor = 0)
+    {
+        if (ac.AssignedAltitudeFt >= ac.AltitudeFt) return;
+        var room = Math.Min(0, ac.VerticalSpeedFpm) * ac.VerticalSpeedFpm / 9000;
+        ac.AssignedAltitudeFt = Math.Min(ac.AltitudeFt, Math.Max(Math.Max(floor, ac.AssignedAltitudeFt), Math.Round((ac.AltitudeFt - room) / 100) * 100));
+        ac.AssignedVsFpm = null;
     }
 
     /// <summary>按到跑道的距离和前方的过点高度决定何时下降、下到哪里。只下不上。</summary>
@@ -59,8 +70,14 @@ public sealed partial class SimEngine
         p.AboveProfile = false;
         if (ac.AutoDescendFt is not { } floor) return;
         if (ac.GlideslopeCaptured || ac.Lateral == LateralMode.Pattern) { ac.AutoDescendFt = null; return; }
-        // 等待和盘旋时高度由教员管
-        if (ac.Lateral is LateralMode.Hold or LateralMode.Orbit || RemainingNm(ac, p) is not { } remaining) return;
+        var descending = p.AutoTargetFt == ac.AssignedAltitudeFt && ac.AltitudeFt > ac.AssignedAltitudeFt + 100;
+        // 等待和盘旋时改平，高度由教员管；离开后再接着算
+        if (ac.Lateral is LateralMode.Hold or LateralMode.Orbit)
+        {
+            if (descending) { LevelOff(ac); p.AutoTargetFt = null; }
+            return;
+        }
+        if (RemainingNm(ac, p) is not { } remaining) return;
 
         var (target, profile) = (floor, floor + Math.Max(0, remaining - LevelNm) * PlanSlope);
         if (OnRoute(ac))
@@ -77,9 +94,12 @@ public sealed partial class SimEngine
                 if (a.Kind != '+') profile = Math.Min(profile, a.Feet + Math.Max(0, distance - 2) * PlanSlope);
             }
         }
+        // 被引离或改了航路，要飞的距离突然变长、前方限制变高：先改平等着
+        if (descending && (target > ac.AssignedAltitudeFt || ac.AltitudeFt < profile - 3000)) { LevelOff(ac, target); p.AutoTargetFt = null; return; }
         if (ac.AltitudeFt <= target + 20 || ac.AltitudeFt < profile) return;
         p.AboveProfile = ac.AltitudeFt > profile + 300;
-        if (ac.AssignedAltitudeFt != target) ac.AssignedAltitudeFt = target;
+        ac.AssignedAltitudeFt = target;
+        p.AutoTargetFt = target;
     }
 
     /// <summary>自动减速：离跑道越近越慢。截获航向道后由五边的减速规则接着管。</summary>

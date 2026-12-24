@@ -478,7 +478,7 @@ public sealed partial class SimEngine
         var due = Time + TimeSpan.FromSeconds(delay);
         // 后下的指令不能抢在先下的前面执行
         if (queue.Count > 0 && queue[^1].Due > due) due = queue[^1].Due;
-        queue.Add(new QueuedCommand(due, slot, batch, item.Text, item.Command, item.Args, item.RawArgs));
+        queue.Add(new QueuedCommand(due, slot, batch, item.Text, item.Command, item.Args, item.RawArgs, Units));
         CountPending(ac, _pilots[ac]);
     }
 
@@ -489,7 +489,7 @@ public sealed partial class SimEngine
             var q = p.Queue[0];
             p.Queue.RemoveAt(0);
             CountPending(ac, p);
-            var result = q.Command.Execute(new CommandContext(this, ac, q.Args, q.RawArgs));
+            var result = InUnits(q.Units, () => q.Command.Execute(new CommandContext(this, ac, q.Args, q.RawArgs)));
             if (!result.Ok) Say(ac, $"无法执行 {q.Text}：{result.Message}");
             if (!_pilots.ContainsKey(ac)) return;
         }

@@ -1,4 +1,6 @@
+using AtcTrainer.Core.Commands;
 using AtcTrainer.Core.Nav;
+using AtcTrainer.Core.Units;
 namespace AtcTrainer.Core.Sim;
 
 /// <summary>等条件满足才执行的指令（AT、WAIT、DEPART）。Leg、AltitudeFt、IasKt、Due 只填一个。</summary>
@@ -14,11 +16,17 @@ internal sealed class Trigger
     public int Side { get; init; }
     /// <summary>别的指令顺带设下的，下新的同类指令时作废。</summary>
     public string Slot { get; init; } = "";
+    /// <summary>下达时的单位制：之后切换显示单位，不能改变指令里数字的意思。</summary>
+    public IUnitSystem? Units { get; set; }
 }
 
 /// <summary>过点限制（CFIX）。</summary>
 /// <param name="DescendOnly">按程序下降时：已经低于这个高度就不管，不往上爬。</param>
-internal sealed record Crossing(RouteLeg Leg, double AltitudeFt, double? IasKt, bool DescendOnly = false);
+internal sealed record Crossing(RouteLeg Leg, double AltitudeFt, double? IasKt, bool DescendOnly = false)
+{
+    /// <summary>来自 DVIA / CVIA，不是教员逐点指定的。</summary>
+    public bool FromProcedure { get; init; }
+}
 
 public sealed partial class SimEngine
 {
@@ -26,6 +34,7 @@ public sealed partial class SimEngine
     {
         var p = _pilots[ac];
         if (trigger.Slot.Length > 0) p.Triggers.RemoveAll(t => t.Slot == trigger.Slot);
+        trigger.Units ??= Units;
         p.Triggers.Add(trigger);
         CountPending(ac, p);
     }
@@ -67,19 +76,29 @@ public sealed partial class SimEngine
             {
                 p.Triggers.Remove(t);
                 CountPending(ac, p);
-                var error = CheckNested(ac, t.Text);
-                if (error is null)
-                {
-                    var item = Parse(t.Text, ac)!;
-                    DropQueued(ac, AtcTrainer.Core.Commands.BuiltInCommands.Slot(item.Command), ++_batch);
-                    var result = item.Command.Execute(Context(ac, item));
-                    if (!result.Ok) error = result.Message;
-                }
+                var error = InUnits(t.Units, () => RunTrigger(ac, t));
                 if (!_pilots.ContainsKey(ac)) return;
                 if (error is not null) Say(ac, $"无法执行 {t.Text}：{error}");
             }
         }
         p.Passed.Clear();
+    }
+
+    private string? RunTrigger(Aircraft ac, Trigger t)
+    {
+        if (CheckNested(ac, t.Text) is { } error) return error;
+        var item = Parse(t.Text, ac)!;
+        DropQueued(ac, BuiltInCommands.Slot(item.Command), ++_batch);
+        var result = item.Command.Execute(Context(ac, item));
+        return result.Ok ? null : result.Message;
+    }
+
+    private T InUnits<T>(IUnitSystem? units, Func<T> run)
+    {
+        var current = Units;
+        Units = units ?? current;
+        try { return run(); }
+        finally { Units = current; }
     }
 
     private bool Ready(Aircraft ac, Pilot p, Trigger t)
@@ -95,7 +114,7 @@ public sealed partial class SimEngine
     /// <summary>为过点高度 / 速度选下降时机和升降率。</summary>
     private void MeetCrossing(Aircraft ac, Pilot p)
     {
-        if (p.Crossings.Count == 0) return;
+        if (p.Crossings.Count == 0) { p.ClimbViaFt = null; return; }
         if (ac.LocalizerCaptured || ac.Lateral is not (LateralMode.Route or LateralMode.Approach)) { p.Crossings.Clear(); return; }
         var c = p.Crossings.MinBy(c => ac.Route.IndexOf(c.Leg))!;
         var index = ac.Route.IndexOf(c.Leg);
@@ -135,13 +154,14 @@ public sealed partial class SimEngine
             if (ac.AssignedAltitudeFt == c.AltitudeFt || needed >= Math.Min(normal, NormalDescent(ac)) * 0.85)
             {
                 ac.AssignedAltitudeFt = c.AltitudeFt;
-                if (delta < -50) ac.AssignedVsFpm = Math.Clamp(needed * 1.08, 300, normal * 1.4);
+                if (delta < -50 && !ac.Expedite) ac.AssignedVsFpm = Math.Clamp(needed * 1.08, 300, normal * 1.4);
             }
         }
         if (c.IasKt is { } ias && Math.Abs(ac.IasKt - ias) / 0.6 / 3600 * ac.GroundSpeedKt + 2 >= distance)
         {
-            ac.AssignedIasKt = ias;
-            ac.AssignedMach = null;
+            // 自动减速开着时只当作上限，过点后接着自动减
+            if (ac.AutoSpeed) p.CarriedIas = Math.Min(p.CarriedIas ?? ias, ias);
+            else (ac.AssignedIasKt, ac.AssignedMach) = (ias, null);
         }
     }
 }

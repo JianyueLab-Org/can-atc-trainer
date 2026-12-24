@@ -1,6 +1,7 @@
 using AtcTrainer.Core.Commands;
 using AtcTrainer.Core.Nav;
 using AtcTrainer.Core.Scenarios;
+using AtcTrainer.Core.Units;
 
 namespace AtcTrainer.Core.Sim;
 
@@ -19,7 +20,7 @@ internal sealed class HoldState
     public double? LegNm { get; init; }
 }
 
-internal sealed record QueuedCommand(TimeSpan Due, string Slot, int Batch, string Text, Command Command, IReadOnlyList<string> Args, string RawArgs);
+internal sealed record QueuedCommand(TimeSpan Due, string Slot, int Batch, string Text, Command Command, IReadOnlyList<string> Args, string RawArgs, IUnitSystem Units);
 
 /// <summary>航路原文里的一个词；没解析出来时 Leg 为 null，换导航数据后再试。</summary>
 internal sealed class RouteToken(string name, RouteLeg? leg)
@@ -55,6 +56,8 @@ internal sealed class Pilot
     public double? CarriedIas { get; set; }
     /// <summary>自动下高时比计划高：允许下得比 3 度陡一些来追。</summary>
     public bool AboveProfile { get; set; }
+    /// <summary>自动下高写进指令高度的值；指令高度已不是它，说明被别的指令改了。</summary>
+    public double? AutoTargetFt { get; set; }
     /// <summary>按程序上升（CVIA）：过完最后一个限制点后继续上升到这里。</summary>
     public double? ClimbViaFt { get; set; }
     public PatternState? Pattern { get; set; }
