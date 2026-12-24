@@ -1,0 +1,34 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AtcTrainer.App"
+             Name="CAN 教员台"
+             RequestedThemeVariant="Dark">
+
+  <!--
+    主题结构：
+      Simple 主题（Avalonia 自带，扁平、跨平台）作为底层；
+      Styles/Theme/Tokens.axaml        设计令牌（颜色 / 字体 / 尺寸 / 圆角），并映射 Simple 主题资源键；
+      Styles/Theme/ControlThemes.axaml 自定义控件主题（按钮、标签页、列表项、导航项）；
+      Styles/Theme/Controls.axaml      其余控件的尺寸与状态样式；
+      Styles/App.axaml                 业务界面样式。
+  -->
+  <!-- macOS 菜单栏的应用菜单：只保留系统默认项（隐藏、退出等），不显示 Avalonia 自带的“About Avalonia” -->
+  <NativeMenu.Menu>
+    <NativeMenu />
+  </NativeMenu.Menu>
+
+  <Application.Styles>
+    <SimpleTheme />
+    <StyleInclude Source="avares://can-atc-trainer/Styles/Theme/Controls.axaml" />
+    <StyleInclude Source="avares://can-atc-trainer/Styles/App.axaml" />
+  </Application.Styles>
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://can-atc-trainer/Styles/Theme/Tokens.axaml" />
+        <ResourceInclude Source="avares://can-atc-trainer/Styles/Theme/ControlThemes.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

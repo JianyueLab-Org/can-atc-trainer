@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:AtcTrainer.Views"
+             x:Class="AtcTrainer.Views.TitleBar"
+             x:DataType="views:TitleBar">
+  <!-- 自绘标题栏：用于无系统边框的子窗口（设置、航空器列表），拖动空白处移动窗口 -->
+  <Border Classes="toolbar" Padding="12,0,6,0" Height="34" PointerPressed="OnPointerPressed">
+    <Grid ColumnDefinitions="*,Auto">
+      <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=views:TitleBar}}"
+                 FontWeight="SemiBold"
+                 VerticalAlignment="Center" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+        <Button Classes="ghost icon" ToolTip.Tip="最小化"
+                IsVisible="{Binding CanMinimize, RelativeSource={RelativeSource AncestorType=views:TitleBar}}"
+                Click="OnMinimizeClick">
+          <PathIcon Classes="minimize" />
+        </Button>
+        <Button Classes="ghost icon danger" ToolTip.Tip="关闭" Click="OnCloseClick">
+          <PathIcon Classes="close" />
+        </Button>
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

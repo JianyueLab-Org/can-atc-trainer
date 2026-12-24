@@ -1,0 +1,9 @@
+{
+  "id": "metric-units",
+  "name": "公制单位",
+  "version": "1.1.0",
+  "apiVersion": 1,
+  "entry": "MetricUnits.dll",
+  "type": "MetricUnits.Plugin",
+  "description": "高度可选米或英尺，速度可选公里每小时或节，各自切换；米制高度按中国 RVSM 高度层换算"
+}

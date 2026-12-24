@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AtcTrainer.Core/AtcTrainer.Core.csproj" />
+    <Project Path="src/AtcTrainer/AtcTrainer.csproj" />
+  </Folder>
+  <Folder Name="/plugins/">
+    <Project Path="plugins/MetricUnits/MetricUnits.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AtcTrainer.Tests/AtcTrainer.Tests.csproj" />
+  </Folder>
+</Solution>

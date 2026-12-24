@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>can-atc-trainer</AssemblyName>
+    <RootNamespace>AtcTrainer</RootNamespace>
+    <ApplicationIcon>Assets/app.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.0" />
+    <PackageReference Include="Avalonia.Themes.Simple" Version="12.1.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <ProjectReference Include="../AtcTrainer.Core/AtcTrainer.Core.csproj" />
+    <!-- 自带插件：只复制到 Plugins 目录，不引用 -->
+    <ProjectReference Include="../../plugins/MetricUnits/MetricUnits.csproj" ReferenceOutputAssembly="false" Private="false" OutputItemType="BundledPlugin" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/**" />
+    <None Include="../../samples/**" LinkBase="samples" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CopyBundledPlugins" AfterTargets="Build">
+    <Copy SourceFiles="@(BundledPlugin);../../plugins/MetricUnits/plugin.json" DestinationFolder="$(OutDir)Plugins/MetricUnits" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="PublishBundledPlugins" AfterTargets="Publish">
+    <Copy SourceFiles="@(BundledPlugin);../../plugins/MetricUnits/plugin.json" DestinationFolder="$(PublishDir)Plugins/MetricUnits" />
+  </Target>
+</Project>

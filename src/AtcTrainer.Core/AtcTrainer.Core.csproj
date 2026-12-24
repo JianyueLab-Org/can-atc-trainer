@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 全部业务逻辑：仿真、剧本、扇区、指令、插件接口、FSD。不引用界面库，插件只需引用本项目。 -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="AtcTrainer.Tests" />
+    <!-- github.com/vatsimnetwork/euroscope-performance-data，MIT，Copyright (c) 2023 VATSIM Inc -->
+    <EmbeddedResource Include="Data/AircraftPerformance.txt" LogicalName="AircraftPerformance.txt" />
+  </ItemGroup>
+  <!-- 不是 dotnet publish 出来的编译默认打开调试模式（可自定义服务器），见 Settings/DebugOptions.cs -->
+  <ItemGroup Condition="'$(_IsPublishing)' != 'true'">
+    <AssemblyMetadata Include="CanDebugDefault" Value="true" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,116 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:AtcTrainer.ViewModels"
+        xmlns:views="using:AtcTrainer.Views"
+        x:Class="AtcTrainer.Views.SettingsWindow"
+        x:DataType="vm:SettingsViewModel"
+        Title="设置"
+        Icon="/Assets/app.ico" Width="560" Height="540" CanResize="False"
+        WindowDecorations="None" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        BorderBrush="{DynamicResource Brush.Border.Control}" BorderThickness="1">
+  <DockPanel>
+    <views:TitleBar DockPanel.Dock="Top" Title="设置" />
+    <Border DockPanel.Dock="Bottom" Classes="footer">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Foreground="{DynamicResource Brush.Danger.Hover}" Text="{Binding Error}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+          <Button Content="确定" Classes="primary" MinWidth="72" IsDefault="True" Click="OnOk" />
+          <Button Content="取消" MinWidth="72" IsCancel="True" Click="OnCancel" />
+        </StackPanel>
+      </Grid>
+    </Border>
+    <TabControl Padding="16,14">
+      <TabItem Header="网络">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+              <StackPanel>
+                <TextBlock Classes="label" Text="CID" />
+                <TextBox Classes="mono" Text="{Binding Cid}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1">
+                <TextBlock Classes="label" Text="密码" />
+                <TextBox Text="{Binding Password}" PasswordChar="●" />
+              </StackPanel>
+            </Grid>
+            <CheckBox Margin="0,6,0,0" Content="记住密码（仅存本机系统凭据库，换电脑或拷贝配置后失效）" IsChecked="{Binding RememberPassword}" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,8,0,0">
+              <StackPanel>
+                <TextBlock Classes="label" Text="您的全名" />
+                <TextBox Text="{Binding RealName}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1">
+                <TextBlock Classes="label" Text="登录等级" />
+                <ComboBox SelectedIndex="{Binding RatingIndex}" HorizontalAlignment="Stretch">
+                  <ComboBoxItem Content="OBS" /><ComboBoxItem Content="S1" /><ComboBoxItem Content="S2" /><ComboBoxItem Content="S3" />
+                  <ComboBoxItem Content="C1" /><ComboBoxItem Content="C2" /><ComboBoxItem Content="C3" />
+                  <ComboBoxItem Content="I1" /><ComboBoxItem Content="I2" /><ComboBoxItem Content="I3" />
+                  <ComboBoxItem Content="SUP" /><ComboBoxItem Content="ADM" />
+                </ComboBox>
+              </StackPanel>
+            </Grid>
+            <TextBlock Classes="label" Text="FSD 服务器" Margin="0,10,0,4" />
+            <ComboBox ItemsSource="{Binding Servers}" SelectedItem="{Binding SelectedServer}" HorizontalAlignment="Stretch" DisplayMemberBinding="{Binding Label}" />
+            <StackPanel IsVisible="{Binding ShowServerEndpoints}">
+              <Grid ColumnDefinitions="*,96" ColumnSpacing="6" Margin="0,4,0,0">
+                <TextBox Classes="mono" Text="{Binding Host}" PlaceholderText="地址" />
+                <NumericUpDown Grid.Column="1" Minimum="1" Maximum="65535" FormatString="0" Value="{Binding Port}" />
+              </Grid>
+              <TextBlock Classes="caption" Margin="0,4,0,0" Text="调试模式：可填写自定义服务器。" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+              <Button Content="刷新列表" Command="{Binding RefreshServersCommand}" />
+              <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding ServerStatus}" />
+            </StackPanel>
+            <TextBlock Classes="label" Text="IP 版本" Margin="0,10,0,4" />
+            <ComboBox SelectedIndex="{Binding IpPreferenceIndex}" HorizontalAlignment="Stretch">
+              <ComboBoxItem Content="自动（一种连不上就换另一种）" />
+              <ComboBoxItem Content="优先 IPv4" />
+              <ComboBoxItem Content="优先 IPv6" />
+            </ComboBox>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="仿真">
+        <StackPanel>
+          <TextBlock Classes="label" Text="单位" />
+          <ComboBox ItemsSource="{Binding UnitSystems}" SelectedItem="{Binding SelectedUnits}" DisplayMemberBinding="{Binding Name}" Width="240" HorizontalAlignment="Left" />
+          <TextBlock Classes="caption" Margin="0,4,0,0" Text="默认只有英尺 / 节，其他单位由插件提供。" />
+          <TextBlock Classes="label" Text="管制客户端目录" Margin="0,12,0,4" />
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+            <TextBox Text="{Binding ClientDirectory}" PlaceholderText="自动查找" />
+            <Button Grid.Column="1" Content="浏览" Click="OnPickClient" />
+          </Grid>
+          <TextBlock Classes="caption" Margin="0,4,0,0" TextWrapping="Wrap" Text="航路点、航路、进离场程序和底图从 can-controller-client 读取。" />
+          <CheckBox Margin="0,12,0,0" Content="机组反应延迟（按剧本 DELAY 随机延后执行）" IsChecked="{Binding UseReactionDelay}" />
+          <TextBlock Classes="label" Text="文字指令频率" Margin="0,12,0,4" />
+          <TextBox Classes="mono" Text="{Binding CommandFrequency}" PlaceholderText="120.600" Width="120" HorizontalAlignment="Left" />
+          <TextBlock Classes="caption" Margin="0,4,0,0" TextWrapping="Wrap" Text="联网后，在这个频率上发“呼号 指令”（如 CCA3396 FH 090）即可控制机组，机组也在这里复诵。私聊某架机发指令也可以。留空则不接受任何文字指令。" />
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="插件">
+        <DockPanel>
+          <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto">
+            <TextBlock Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" Text="插件是会在本机运行的程序，只启用信得过的来源。" />
+            <Button Grid.Column="1" Content="打开插件目录" Click="OnOpenPluginFolder" />
+          </Grid>
+          <Panel>
+            <TextBlock Classes="muted" IsVisible="{Binding HasNoPlugins}" Text="插件目录里还没有插件。" />
+            <ScrollViewer>
+              <ItemsControl ItemsSource="{Binding Plugins}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PluginRow">
+                    <StackPanel Margin="0,0,0,12" Spacing="2">
+                      <CheckBox IsChecked="{Binding Enabled}"><TextBlock Text="{Binding Title}" /></CheckBox>
+                      <TextBlock Classes="caption" Classes.failed="{Binding Failed}" Margin="24,0,0,0" Text="{Binding Description}" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Panel>
+        </DockPanel>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

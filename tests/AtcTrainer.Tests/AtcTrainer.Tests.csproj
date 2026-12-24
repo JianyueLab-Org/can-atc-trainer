@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.1" PrivateAssets="all" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="../../src/AtcTrainer.Core/AtcTrainer.Core.csproj" />
+    <!-- 直接引用插件，测单位换算；清单另存一份供加载测试用 -->
+    <ProjectReference Include="../../plugins/MetricUnits/MetricUnits.csproj" />
+    <None Include="../../plugins/MetricUnits/plugin.json" Link="metric-plugin.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/**" LinkBase="samples" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

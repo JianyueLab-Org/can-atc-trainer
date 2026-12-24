@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Description>公制单位：米、公里每小时，中国 RVSM 高度层</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- 只用于编译，运行时由主程序提供 AtcTrainer.Core -->
+    <ProjectReference Include="../../src/AtcTrainer.Core/AtcTrainer.Core.csproj" Private="false" ExcludeAssets="runtime" />
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
