@@ -30,7 +30,7 @@ public sealed partial class AircraftRow(Aircraft aircraft) : ObservableObject
         Altitude = level || a.OnGround ? u.FormatAltitude(a.AltitudeFt) : $"{u.FormatAltitude(a.AltitudeFt)}→{u.FormatAltitude(a.AssignedAltitudeFt)}";
         Heading = Three(sim.ToMagnetic(a.HeadingTrue));
         Speed = u.FormatSpeed(a.GroundSpeedKt);
-        Status = IsPending ? $"{Until(a.SpawnAt - sim.Time)} 后入场" : a.PendingCommands > 0 ? $"{a.Status} · 待执行 {a.PendingCommands}" : a.Status;
+        Status = IsPending ? L.F($"{Until(a.SpawnAt - sim.Time)} 后入场") : a.PendingCommands > 0 ? L.F($"{a.Status} · 待执行 {a.PendingCommands}") : a.Status;
     }
 
     internal static string Three(double heading)

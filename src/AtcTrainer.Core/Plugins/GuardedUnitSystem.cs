@@ -40,7 +40,7 @@ internal sealed class GuardedUnitSystem(IUnitSystem inner, Action<string> report
         try { return run(); }
         catch (Exception e)
         {
-            if (!_reported) { _reported = true; report($"单位制 {Name} 出错：{e.Message}"); }
+            if (!_reported) { _reported = true; report(L.F($"单位制 {Name} 出错：{e.Message}")); }
             return fallback;
         }
     }

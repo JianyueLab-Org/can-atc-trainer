@@ -15,6 +15,7 @@ namespace AtcTrainer.Views;
 
 public partial class MainWindow : Window
 {
+    private LabelMenu? _labelMenu;
     private MainViewModel Vm => (MainViewModel)DataContext!;
 
     public MainWindow()
@@ -41,6 +42,9 @@ public partial class MainWindow : Window
         Scope.Attach(vm.Sim);
         Scope.AircraftPicked += vm.Select;
         Scope.CommandDrawn += (a, text) => vm.Run(a, text);
+        ManualLabels.IsChecked = Scope.ManualLabels = vm.Settings.ManualLabels;
+        _labelMenu = new LabelMenu(vm, (Panel)Scope.Parent!, Scope);
+        Scope.LabelFieldPicked += _labelMenu.Open;
         vm.Ticked += Scope.Advance;
         vm.SelectionChanged += Scope.Select;
         vm.WorldChanged += fit =>
@@ -83,12 +87,15 @@ public partial class MainWindow : Window
 
     private void OnShortcut(object? sender, KeyEventArgs e)
     {
+        if (_labelMenu is { IsOpen: true }) return; // 菜单自己处理按键
         var inText = FocusManager?.GetFocusedElement() is TextBox;
         var commandFocused = CommandLine.IsFocused;
         switch (e.Key)
         {
             case Key.F1: OnHelp(null, e); break;
             case Key.F5: Scope.Fit(); break;
+            // R：不在输入时；正在输入用 Ctrl+R
+            case Key.R when e.KeyModifiers == KeyModifiers.Control || e.KeyModifiers == KeyModifiers.None && !inText: Scope.ToggleRoute(); break;
             case Key.O when e.KeyModifiers == KeyModifiers.Control: OnOpenScenario(null, e); break;
             case Key.S when e.KeyModifiers == KeyModifiers.Control: OnSave(null, e); break;
             case Key.D1 when e.KeyModifiers == KeyModifiers.Alt: HeadingBox.Focus(); break;
@@ -113,7 +120,7 @@ public partial class MainWindow : Window
     /// <summary>焦点不在输入框时直接打字，进命令行。</summary>
     private void OnStrayText(object? sender, TextInputEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(e.Text) || FocusManager?.GetFocusedElement() is TextBox or ComboBox) return;
+        if (_labelMenu is { IsOpen: true } || string.IsNullOrWhiteSpace(e.Text) || FocusManager?.GetFocusedElement() is TextBox or ComboBox) return;
         CommandLine.Focus();
         Vm.CommandText += e.Text;
         CommandLine.CaretIndex = Vm.CommandText.Length;
@@ -142,6 +149,12 @@ public partial class MainWindow : Window
         if (sender is ToggleButton { Tag: string tag } && Enum.TryParse<ScopeLayers>(tag, out var layer)) Scope.ToggleLayer(layer);
     }
 
+    private void OnManualLabels(object? sender, RoutedEventArgs e)
+    {
+        Vm.Settings.ManualLabels = Scope.ManualLabels = ManualLabels.IsChecked == true;
+        Vm.Settings.Save();
+    }
+
     private void OnTrafficDoubleTapped(object? sender, TappedEventArgs e)
     {
         if (Vm.Selected is { } a) Scope.CenterOn(a.Position);
@@ -161,20 +174,20 @@ public partial class MainWindow : Window
 
     private async void OnOpenScenario(object? sender, RoutedEventArgs e)
     {
-        if (await PickAsync("打开剧本", "EuroScope 剧本", "*.txt", Vm.Settings.LastScenario) is { } path) await Vm.OpenScenarioAsync(path);
+        if (await PickAsync(L.T("打开剧本"), L.T("EuroScope 剧本"), "*.txt", Vm.Settings.LastScenario) is { } path) await Vm.OpenScenarioAsync(path);
     }
 
     private async void OnOpenSector(object? sender, RoutedEventArgs e)
     {
-        if (await PickAsync("打开扇区文件", "EuroScope 扇区", "*.sct", Vm.Settings.LastSector) is { } path) await Vm.OpenSectorAsync(path);
+        if (await PickAsync(L.T("打开扇区文件"), L.T("EuroScope 扇区"), "*.sct", Vm.Settings.LastSector) is { } path) await Vm.OpenSectorAsync(path);
     }
 
     private async void OnOpenProfile(object? sender, RoutedEventArgs e)
     {
-        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "选择情报区配置包（里面有 Profile.xml）" });
+        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = L.T("选择情报区配置包（里面有 Profile.xml）") });
         if (folders.Count == 0 || folders[0].TryGetLocalPath() is not { } path) return;
         if (ControllerProfile.Exists(path)) await Vm.OpenSectorAsync(path);
-        else Vm.Write("这个目录不是配置包：没有 Profile.xml 或 Maps。", kind: LogKind.Error);
+        else Vm.Write(L.T("这个目录不是配置包：没有 Profile.xml 或 Maps。"), kind: LogKind.Error);
     }
 
     private async void OnAutoSector(object? sender, RoutedEventArgs e)
@@ -192,10 +205,10 @@ public partial class MainWindow : Window
         if (!Vm.HasScenario) return;
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "另存当前局面",
+            Title = L.T("另存当前局面"),
             SuggestedFileName = $"{Vm.ScenarioTitle}_{Vm.SimTime.Replace(":", "")}.txt",
             DefaultExtension = "txt",
-            FileTypeChoices = [new FilePickerFileType("EuroScope 剧本") { Patterns = ["*.txt"] }]
+            FileTypeChoices = [new FilePickerFileType(L.T("EuroScope 剧本")) { Patterns = ["*.txt"] }]
         });
         if (file?.TryGetLocalPath() is { } path) Vm.SaveScenario(path);
     }
@@ -205,7 +218,7 @@ public partial class MainWindow : Window
         // 没填账号时先打开设置
         if (!Vm.IsLinked && !Vm.CanConnect)
         {
-            Vm.Write("请先填写 CID 和密码。", kind: LogKind.Error);
+            Vm.Write(L.T("请先填写 CID 和密码。"), kind: LogKind.Error);
             if (!await ShowSettingsAsync() || !Vm.CanConnect) return;
         }
         Vm.ToggleLink();

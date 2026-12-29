@@ -7,7 +7,7 @@
         x:Class="AtcTrainer.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         x:Name="Root"
-        Title="CAN 教员台"
+        Title="{views:T 'CAN 教员台'}"
         Icon="/Assets/app.ico"
         Width="1360" Height="860" MinWidth="980" MinHeight="620"
         WindowStartupLocation="CenterScreen"
@@ -21,22 +21,22 @@
         <Grid ColumnDefinitions="Auto,*,Auto">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <Image Source="/Assets/logo.png" Width="22" Height="22" VerticalAlignment="Center" Margin="2,0,4,0" IsHitTestVisible="False" />
-            <Button Content="剧本" Click="OnOpenScenario" ToolTip.Tip="打开 EuroScope 剧本 (Ctrl+O)" />
-            <Button Content="扇区" ToolTip.Tip="底图和航路点。不选时按剧本机场自动用管制客户端的配置包">
+            <Button Content="{views:T '剧本'}" Click="OnOpenScenario" ToolTip.Tip="{views:T '打开 EuroScope 剧本 (Ctrl+O)'}" />
+            <Button Content="{views:T '扇区'}" ToolTip.Tip="{views:T '底图和航路点。不选时按剧本机场自动用管制客户端的配置包'}">
               <Button.Flyout>
                 <MenuFlyout>
-                  <MenuItem Header="自动（按剧本机场）" Click="OnAutoSector" />
-                  <MenuItem Header="打开管制客户端配置包…" Click="OnOpenProfile" />
-                  <MenuItem Header="打开 .sct 扇区文件…" Click="OnOpenSector" />
+                  <MenuItem Header="{views:T '自动（按剧本机场）'}" Click="OnAutoSector" />
+                  <MenuItem Header="{views:T '打开管制客户端配置包…'}" Click="OnOpenProfile" />
+                  <MenuItem Header="{views:T '打开 .sct 扇区文件…'}" Click="OnOpenSector" />
                 </MenuFlyout>
               </Button.Flyout>
             </Button>
-            <Button Content="另存局面" Click="OnSave" IsEnabled="{Binding HasScenario}" ToolTip.Tip="把当前局面存成剧本 (Ctrl+S)" />
+            <Button Content="{views:T '另存局面'}" Click="OnSave" IsEnabled="{Binding HasScenario}" ToolTip.Tip="{views:T '把当前局面存成剧本 (Ctrl+S)'}" />
             <Rectangle Classes="vsep" />
-            <Button Command="{Binding TogglePauseCommand}" Classes="primary" MinWidth="64" IsEnabled="{Binding HasScenario}" ToolTip.Tip="空格">
+            <Button Command="{Binding TogglePauseCommand}" Classes="primary" MinWidth="64" IsEnabled="{Binding HasScenario}" ToolTip.Tip="{views:T '空格'}">
               <Panel>
-                <TextBlock Text="开始" IsVisible="{Binding !IsRunning}" />
-                <TextBlock Text="暂停" IsVisible="{Binding IsRunning}" />
+                <TextBlock Text="{views:T '开始'}" IsVisible="{Binding !IsRunning}" />
+                <TextBlock Text="{views:T '暂停'}" IsVisible="{Binding IsRunning}" />
               </Panel>
             </Button>
             <StackPanel x:Name="Rates" Orientation="Horizontal" Spacing="-1">
@@ -46,7 +46,7 @@
               <Button Classes="step" Width="32" Content="8×" Tag="8" Command="{Binding SetRateCommand}" CommandParameter="8" />
             </StackPanel>
             <TextBlock Classes="clock" Text="{Binding SimTime}" Margin="6,0,0,0" />
-            <TextBlock Classes="clock fast" Text="{Binding RateText}" ToolTip.Tip="不是实时速度" />
+            <TextBlock Classes="clock fast" Text="{Binding RateText}" ToolTip.Tip="{views:T '不是实时速度'}" />
           </StackPanel>
 
           <TextBlock Grid.Column="1" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="12,0">
@@ -57,18 +57,19 @@
             <TextBlock Classes="unit" Text="{Binding LinkText}" Classes.online="{Binding IsLinked}" />
             <Button Click="OnToggleLink" MinWidth="56">
               <Panel>
-                <TextBlock Text="连接" IsVisible="{Binding !IsLinked}" />
-                <TextBlock Text="断开" IsVisible="{Binding IsLinked}" />
+                <TextBlock Text="{views:T '连接'}" IsVisible="{Binding !IsLinked}" />
+                <TextBlock Text="{views:T '断开'}" IsVisible="{Binding IsLinked}" />
               </Panel>
             </Button>
-            <Button Content="{Binding AltitudeUnit}" MinWidth="36" Command="{Binding SwitchAltitudeUnitCommand}" ToolTip.Tip="切换高度单位：英尺 / 米" />
-            <Button Content="{Binding SpeedUnit}" MinWidth="48" Command="{Binding SwitchSpeedUnitCommand}" ToolTip.Tip="切换速度单位：节 / 公里每小时" />
-            <ComboBox Width="136" ItemsSource="{Binding UnitSystems}" SelectedItem="{Binding CurrentUnits}" DisplayMemberBinding="{Binding Name}" IsVisible="{Binding CanSwitchUnits}" ToolTip.Tip="单位制" />
-            <Button Content="指令表" Click="OnHelp" ToolTip.Tip="F1" />
-            <Button Content="设置" Click="OnSettings" />
+            <Button Content="{Binding AltitudeUnit}" MinWidth="36" Command="{Binding SwitchAltitudeUnitCommand}" ToolTip.Tip="{views:T '切换高度单位：英尺 / 米'}" />
+            <Button Content="{Binding SpeedUnit}" MinWidth="48" Command="{Binding SwitchSpeedUnitCommand}" ToolTip.Tip="{views:T '切换速度单位：节 / 公里每小时'}" />
+            <ComboBox Width="136" ItemsSource="{Binding UnitSystems}" SelectedItem="{Binding CurrentUnits}" DisplayMemberBinding="{Binding Name}" IsVisible="{Binding CanSwitchUnits}" ToolTip.Tip="{views:T '单位制'}" />
+            <Button Content="{views:T 'EN'}" MinWidth="40" Command="{Binding SwitchLanguageCommand}" ToolTip.Tip="{views:T '切换到英文'}" />
+            <Button Content="{views:T '指令表'}" Click="OnHelp" ToolTip.Tip="F1" />
+            <Button Content="{views:T '设置'}" Click="OnSettings" />
             <Rectangle Classes="vsep" />
-            <Button Classes="ghost icon" ToolTip.Tip="最小化" Click="OnMinimize"><PathIcon Classes="minimize" /></Button>
-            <Button Classes="ghost icon danger" ToolTip.Tip="关闭" Click="OnClose"><PathIcon Classes="close" /></Button>
+            <Button Classes="ghost icon" ToolTip.Tip="{views:T '最小化'}" Click="OnMinimize"><PathIcon Classes="minimize" /></Button>
+            <Button Classes="ghost icon danger" ToolTip.Tip="{views:T '关闭'}" Click="OnClose"><PathIcon Classes="close" /></Button>
           </StackPanel>
         </Grid>
       </Border>
@@ -79,7 +80,7 @@
           <DockPanel>
             <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="10,6">
               <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding CountText}" />
-              <Button Grid.Column="1" Classes="act" Content="全部自动" Command="{Binding AutoAllCommand}" ToolTip.Tip="所有进场航空器自动下高、减速、进近；再按一次关闭" />
+              <Button Grid.Column="1" Classes="act" Content="{views:T '全部自动'}" Command="{Binding AutoAllCommand}" ToolTip.Tip="{views:T '所有进场航空器自动下高、减速、进近；再按一次关闭'}" />
             </Grid>
             <ListBox x:Name="Traffic" Classes="traffic" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" DoubleTapped="OnTrafficDoubleTapped">
               <ListBox.ItemTemplate>
@@ -102,28 +103,29 @@
           <Panel>
             <c:RadarScope x:Name="Scope" />
             <StackPanel Orientation="Horizontal" Spacing="4" Margin="8" HorizontalAlignment="Left" VerticalAlignment="Top">
-              <ToggleButton Content="边界" IsChecked="True" Tag="Boundary" Click="OnLayer" />
-              <ToggleButton Content="航路" Tag="Airway" Click="OnLayer" />
-              <ToggleButton Content="地理" IsChecked="True" Tag="Geo" Click="OnLayer" />
-              <ToggleButton Content="航路点" IsChecked="True" Tag="Fix" Click="OnLayer" />
-              <ToggleButton Content="五边" IsChecked="True" Tag="Centerline" Click="OnLayer" />
-              <ToggleButton Content="尾迹" IsChecked="True" Tag="Trail" Click="OnLayer" />
-              <Button Content="全部入画" Click="OnFit" ToolTip.Tip="F5" />
+              <ToggleButton Content="{views:T '边界'}" IsChecked="True" Tag="Boundary" Click="OnLayer" />
+              <ToggleButton Content="{views:T '航路'}" Tag="Airway" Click="OnLayer" />
+              <ToggleButton Content="{views:T '地理'}" IsChecked="True" Tag="Geo" Click="OnLayer" />
+              <ToggleButton Content="{views:T '航路点'}" IsChecked="True" Tag="Fix" Click="OnLayer" />
+              <ToggleButton Content="{views:T '五边'}" IsChecked="True" Tag="Centerline" Click="OnLayer" />
+              <ToggleButton Content="{views:T '尾迹'}" IsChecked="True" Tag="Trail" Click="OnLayer" />
+              <ToggleButton x:Name="ManualLabels" Content="{views:T '手动标牌'}" Click="OnManualLabels" ToolTip.Tip="{views:T '打开后拖动标牌摆放位置，不再自动避让；引导线从航空器符号拖出'}" />
+              <Button Content="{views:T '全部入画'}" Click="OnFit" ToolTip.Tip="F5" />
             </StackPanel>
             <Border IsVisible="{Binding RouteWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="8,0,8,34"
                     Background="{DynamicResource Brush.Bg.Control}" BorderBrush="{DynamicResource Brush.Danger}" BorderThickness="1" Padding="10,6">
               <StackPanel Orientation="Horizontal" Spacing="10">
                 <TextBlock Text="{Binding RouteWarning}" VerticalAlignment="Center" MaxWidth="520" TextWrapping="Wrap" />
-                <Button Content="知道了" Command="{Binding DismissRouteWarningCommand}" />
+                <Button Content="{views:T '知道了'}" Command="{Binding DismissRouteWarningCommand}" />
               </StackPanel>
             </Border>
             <StackPanel IsVisible="{Binding !HasScenario}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
-              <TextBlock FontSize="{DynamicResource FontSize.Large}" Text="打开一个剧本开始训练" HorizontalAlignment="Center" />
-              <TextBlock Classes="muted" Text="支持 EuroScope sweatbox 剧本（.txt）。航路点和底图取自管制客户端，也可以打开 .sct 扇区。" />
+              <TextBlock FontSize="{DynamicResource FontSize.Large}" Text="{views:T '打开一个剧本开始训练'}" HorizontalAlignment="Center" />
+              <TextBlock Classes="muted" Text="{views:T '支持 EuroScope sweatbox 剧本（.txt）。航路点和底图取自管制客户端，也可以打开 .sct 扇区。'}" />
               <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-                <Button Classes="primary" Content="打开剧本" Click="OnOpenScenario" />
-                <Button Content="打开 .sct 扇区" Click="OnOpenSector" />
-                <Button Content="打开演示剧本" Click="OnOpenDemo" />
+                <Button Classes="primary" Content="{views:T '打开剧本'}" Click="OnOpenScenario" />
+                <Button Content="{views:T '打开 .sct 扇区'}" Click="OnOpenSector" />
+                <Button Content="{views:T '打开演示剧本'}" Click="OnOpenDemo" />
               </StackPanel>
             </StackPanel>
           </Panel>
@@ -152,7 +154,7 @@
         <!-- 选中航空器的控制面板 -->
         <Border Grid.Column="2" Classes="sidebar" BorderThickness="1,0,0,0">
           <Panel>
-            <TextBlock Classes="muted" IsVisible="{Binding !HasSelection}" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="24" Text="在列表或雷达图上选一架航空器。&#10;从航空器拖出引导线可直接下达航向或直飞。" />
+            <TextBlock Classes="muted" IsVisible="{Binding !HasSelection}" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="24" Text="{views:T '在列表或雷达图上选一架航空器。&#10;从航空器拖出引导线可直接下达航向或直飞。'}" />
             <ScrollViewer IsVisible="{Binding HasSelection}" HorizontalScrollBarVisibility="Disabled">
               <StackPanel>
                 <Border Classes="block">
@@ -163,7 +165,7 @@
                     </Grid>
                     <TextBlock Classes="mono" Text="{Binding DetailRoute}" />
                     <TextBlock Classes="caption" Text="{Binding DetailStatus}" TextWrapping="Wrap" />
-                    <Button IsVisible="{Binding IsPendingSelected}" Classes="primary act" Margin="0,5,0,0" Content="立即入场" Command="{Binding OrderCommand}" CommandParameter="SPAWN" />
+                    <Button IsVisible="{Binding IsPendingSelected}" Classes="primary act" Margin="0,5,0,0" Content="{views:T '立即入场'}" Command="{Binding OrderCommand}" CommandParameter="SPAWN" />
                   </StackPanel>
                 </Border>
 
@@ -171,7 +173,7 @@
                 <Border Classes="block" IsVisible="{Binding IsAirborneSelected}">
                   <StackPanel Spacing="6">
                     <Grid ColumnDefinitions="44,56,Auto,*,Auto">
-                      <TextBlock Classes="name" Text="航向" />
+                      <TextBlock Classes="name" Text="{views:T '航向'}" />
                       <TextBlock Grid.Column="1" Classes="now" Text="{Binding CurrentHeading}" />
                       <TextBlock Grid.Column="2" Classes="unit" Text="→" Margin="4,0,8,0" />
                       <TextBlock Grid.Column="3" Classes="target" Text="{Binding TargetHeading}" />
@@ -179,14 +181,14 @@
                     <UniformGrid Columns="5" ColumnSpacing="4">
                       <Button Classes="step" Content="−30" Command="{Binding NudgeHeadingCommand}" CommandParameter="-30" />
                       <Button Classes="step" Content="−10" Command="{Binding NudgeHeadingCommand}" CommandParameter="-10" />
-                      <Button Classes="act" Content="保持" Command="{Binding OrderCommand}" CommandParameter="PH" ToolTip.Tip="保持当前航向" />
+                      <Button Classes="act" Content="{views:T '保持'}" Command="{Binding OrderCommand}" CommandParameter="PH" ToolTip.Tip="{views:T '保持当前航向'}" />
                       <Button Classes="step" Content="+10" Command="{Binding NudgeHeadingCommand}" CommandParameter="10" />
                       <Button Classes="step" Content="+30" Command="{Binding NudgeHeadingCommand}" CommandParameter="30" />
                     </UniformGrid>
                     <Grid ColumnDefinitions="*,56,56" ColumnSpacing="4">
-                      <TextBox x:Name="HeadingBox" Classes="mono" Text="{Binding HeadingInput}" PlaceholderText="090 ↵" ToolTip.Tip="回车按最短方向转 (Alt+1)" />
-                      <Button Grid.Column="1" Classes="act" Content="左转" Command="{Binding SetHeadingCommand}" CommandParameter="TL" />
-                      <Button Grid.Column="2" Classes="act" Content="右转" Command="{Binding SetHeadingCommand}" CommandParameter="TR" />
+                      <TextBox x:Name="HeadingBox" Classes="mono" Text="{Binding HeadingInput}" PlaceholderText="090 ↵" ToolTip.Tip="{views:T '回车按最短方向转 (Alt+1)'}" />
+                      <Button Grid.Column="1" Classes="act" Content="{views:T '左转'}" Command="{Binding SetHeadingCommand}" CommandParameter="TL" />
+                      <Button Grid.Column="2" Classes="act" Content="{views:T '右转'}" Command="{Binding SetHeadingCommand}" CommandParameter="TR" />
                     </Grid>
                   </StackPanel>
                 </Border>
@@ -195,18 +197,18 @@
                 <Border Classes="block" IsVisible="{Binding IsAirborneSelected}">
                   <StackPanel Spacing="6">
                     <Grid ColumnDefinitions="44,Auto,Auto,*,Auto">
-                      <TextBlock Classes="name" Text="高度" />
+                      <TextBlock Classes="name" Text="{views:T '高度'}" />
                       <TextBlock Grid.Column="1" Classes="now" Text="{Binding CurrentAltitude}" />
                       <TextBlock Grid.Column="2" Classes="unit" Text="→" Margin="8,0" />
                       <TextBlock Grid.Column="3" Classes="target" Text="{Binding TargetAltitude}" />
                       <TextBlock Grid.Column="4" Classes="unit" Text="{Binding VerticalSpeed}" />
                     </Grid>
                     <Grid ColumnDefinitions="*,Auto,36,36,56" ColumnSpacing="4">
-                      <TextBox x:Name="AltitudeBox" Classes="mono" Text="{Binding AltitudeInput}" PlaceholderText="高度 ↵" ToolTip.Tip="Alt+2" />
-                      <Button Grid.Column="1" Classes="act" Content="{Binding AltitudeUnit}" MinWidth="40" Command="{Binding SwitchAltitudeUnitCommand}" ToolTip.Tip="切换单位" />
-                      <Button Grid.Column="2" Classes="step" Content="↓" Command="{Binding NudgeAltitudeCommand}" CommandParameter="-1" ToolTip.Tip="低一档" />
-                      <Button Grid.Column="3" Classes="step" Content="↑" Command="{Binding NudgeAltitudeCommand}" CommandParameter="1" ToolTip.Tip="高一档" />
-                      <Button Grid.Column="4" Classes="act" Classes.on="{Binding IsExpedite}" Content="加速" Command="{Binding OrderCommand}" CommandParameter="EX" ToolTip.Tip="加速升降，再按取消" />
+                      <TextBox x:Name="AltitudeBox" Classes="mono" Text="{Binding AltitudeInput}" PlaceholderText="{views:T '高度 ↵'}" ToolTip.Tip="Alt+2" />
+                      <Button Grid.Column="1" Classes="act" Content="{Binding AltitudeUnit}" MinWidth="40" Command="{Binding SwitchAltitudeUnitCommand}" ToolTip.Tip="{views:T '切换单位'}" />
+                      <Button Grid.Column="2" Classes="step" Content="↓" Command="{Binding NudgeAltitudeCommand}" CommandParameter="-1" ToolTip.Tip="{views:T '低一档'}" />
+                      <Button Grid.Column="3" Classes="step" Content="↑" Command="{Binding NudgeAltitudeCommand}" CommandParameter="1" ToolTip.Tip="{views:T '高一档'}" />
+                      <Button Grid.Column="4" Classes="act" Classes.on="{Binding IsExpedite}" Content="{views:T '加速'}" Command="{Binding OrderCommand}" CommandParameter="EX" ToolTip.Tip="{views:T '加速升降，再按取消'}" />
                     </Grid>
                   </StackPanel>
                 </Border>
@@ -215,17 +217,17 @@
                 <Border Classes="block" IsVisible="{Binding IsAirborneSelected}">
                   <StackPanel Spacing="6">
                     <Grid ColumnDefinitions="44,Auto,Auto,*">
-                      <TextBlock Classes="name" Text="速度" />
+                      <TextBlock Classes="name" Text="{views:T '速度'}" />
                       <TextBlock Grid.Column="1" Classes="now" Text="{Binding CurrentSpeed}" />
                       <TextBlock Grid.Column="2" Classes="unit" Text="→" Margin="8,0" />
                       <TextBlock Grid.Column="3" Classes="target" Text="{Binding TargetSpeed}" />
                     </Grid>
                     <Grid ColumnDefinitions="*,Auto,36,36,56" ColumnSpacing="4">
-                      <TextBox x:Name="SpeedBox" Classes="mono" Text="{Binding SpeedInput}" PlaceholderText="表速 ↵" ToolTip.Tip="Alt+3" />
-                      <Button Grid.Column="1" Classes="act" Content="{Binding SpeedUnit}" MinWidth="40" Command="{Binding SwitchSpeedUnitCommand}" ToolTip.Tip="切换单位" />
+                      <TextBox x:Name="SpeedBox" Classes="mono" Text="{Binding SpeedInput}" PlaceholderText="{views:T '表速 ↵'}" ToolTip.Tip="Alt+3" />
+                      <Button Grid.Column="1" Classes="act" Content="{Binding SpeedUnit}" MinWidth="40" Command="{Binding SwitchSpeedUnitCommand}" ToolTip.Tip="{views:T '切换单位'}" />
                       <Button Grid.Column="2" Classes="step" Content="−" Command="{Binding NudgeSpeedCommand}" CommandParameter="-1" />
                       <Button Grid.Column="3" Classes="step" Content="+" Command="{Binding NudgeSpeedCommand}" CommandParameter="1" />
-                      <Button Grid.Column="4" Classes="act" Content="自动" Command="{Binding OrderCommand}" CommandParameter="NS" ToolTip.Tip="取消速度限制" />
+                      <Button Grid.Column="4" Classes="act" Content="{views:T '自动'}" Command="{Binding OrderCommand}" CommandParameter="NS" ToolTip.Tip="{views:T '取消速度限制'}" />
                     </Grid>
                   </StackPanel>
                 </Border>
@@ -233,12 +235,12 @@
                 <!-- 自动 -->
                 <Border Classes="block" IsVisible="{Binding IsAirborneSelected}">
                   <Grid ColumnDefinitions="44,*">
-                    <TextBlock Classes="name" Text="自动" />
+                    <TextBlock Classes="name" Text="{views:T '自动'}" />
                     <UniformGrid Grid.Column="1" Columns="4" ColumnSpacing="4">
-                      <Button Classes="act" Classes.on="{Binding IsAutoDescent}" Content="下高" Command="{Binding ToggleAutoCommand}" CommandParameter="AD" ToolTip.Tip="机组自己选下降点，遵守程序过点高度" />
-                      <Button Classes="act" Classes.on="{Binding IsAutoSpeed}" Content="减速" Command="{Binding ToggleAutoCommand}" CommandParameter="AS" ToolTip.Tip="按到跑道的距离减速" />
-                      <Button Classes="act" Classes.on="{Binding IsAutoApproach}" Content="进近" Command="{Binding ToggleAutoCommand}" CommandParameter="AAP" ToolTip.Tip="飞完航路后自己截获 ILS，跑道用下面选的" />
-                      <Button Classes="act" Content="全部" Command="{Binding ToggleAutoCommand}" CommandParameter="AUTO" ToolTip.Tip="自动下高、减速、进近一起开" />
+                      <Button Classes="act" Classes.on="{Binding IsAutoDescent}" Content="{views:T '下高'}" Command="{Binding ToggleAutoCommand}" CommandParameter="AD" ToolTip.Tip="{views:T '机组自己选下降点，遵守程序过点高度'}" />
+                      <Button Classes="act" Classes.on="{Binding IsAutoSpeed}" Content="{views:T '减速'}" Command="{Binding ToggleAutoCommand}" CommandParameter="AS" ToolTip.Tip="{views:T '按到跑道的距离减速'}" />
+                      <Button Classes="act" Classes.on="{Binding IsAutoApproach}" Content="{views:T '进近'}" Command="{Binding ToggleAutoCommand}" CommandParameter="AAP" ToolTip.Tip="{views:T '飞完航路后自己截获 ILS，跑道用下面选的'}" />
+                      <Button Classes="act" Content="{views:T '全部'}" Command="{Binding ToggleAutoCommand}" CommandParameter="AUTO" ToolTip.Tip="{views:T '自动下高、减速、进近一起开'}" />
                     </UniformGrid>
                   </Grid>
                 </Border>
@@ -247,9 +249,9 @@
                 <Border Classes="block" IsVisible="{Binding IsAirborneSelected}">
                   <StackPanel Spacing="6">
                     <Grid ColumnDefinitions="44,*,56" ColumnSpacing="4">
-                      <TextBlock Classes="name" Text="直飞" />
-                      <TextBox x:Name="FixBox" Grid.Column="1" Classes="mono" Text="{Binding FixInput}" PlaceholderText="航路点 ↵" ToolTip.Tip="Alt+4" />
-                      <Button Grid.Column="2" Classes="act" Content="直飞" Command="{Binding DirectToCommand}" />
+                      <TextBlock Classes="name" Text="{views:T '直飞'}" />
+                      <TextBox x:Name="FixBox" Grid.Column="1" Classes="mono" Text="{Binding FixInput}" PlaceholderText="{views:T '航路点 ↵'}" ToolTip.Tip="Alt+4" />
+                      <Button Grid.Column="2" Classes="act" Content="{views:T '直飞'}" Command="{Binding DirectToCommand}" />
                     </Grid>
                     <ItemsControl ItemsSource="{Binding RouteFixes}" Margin="0,0,-4,-4">
                       <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -260,12 +262,12 @@
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <UniformGrid Columns="3" Rows="2" ColumnSpacing="4" RowSpacing="4">
-                      <Button Classes="act" Content="恢复航路" Command="{Binding OrderCommand}" CommandParameter="RR" />
-                      <Button Classes="act" Content="左等待" Command="{Binding HoldCommand}" CommandParameter="L" ToolTip.Tip="在上面输入的点等待；没输入则用航路下一点" />
-                      <Button Classes="act" Content="右等待" Command="{Binding HoldCommand}" CommandParameter="R" ToolTip.Tip="在上面输入的点等待；没输入则用航路下一点" />
+                      <Button Classes="act" Content="{views:T '恢复航路'}" Command="{Binding OrderCommand}" CommandParameter="RR" />
+                      <Button Classes="act" Content="{views:T '左等待'}" Command="{Binding HoldCommand}" CommandParameter="L" ToolTip.Tip="{views:T '在上面输入的点等待；没输入则用航路下一点'}" />
+                      <Button Classes="act" Content="{views:T '右等待'}" Command="{Binding HoldCommand}" CommandParameter="R" ToolTip.Tip="{views:T '在上面输入的点等待；没输入则用航路下一点'}" />
                       <Panel />
-                      <Button Classes="act" Content="左盘旋" Command="{Binding OrderCommand}" CommandParameter="ORBIT L" />
-                      <Button Classes="act" Content="右盘旋" Command="{Binding OrderCommand}" CommandParameter="ORBIT R" />
+                      <Button Classes="act" Content="{views:T '左盘旋'}" Command="{Binding OrderCommand}" CommandParameter="ORBIT L" />
+                      <Button Classes="act" Content="{views:T '右盘旋'}" Command="{Binding OrderCommand}" CommandParameter="ORBIT R" />
                     </UniformGrid>
                   </StackPanel>
                 </Border>
@@ -273,27 +275,27 @@
                 <!-- 进近 -->
                 <Border Classes="block" IsVisible="{Binding IsAirborneSelected}">
                   <Grid ColumnDefinitions="44,*,48,48,48" ColumnSpacing="4">
-                    <TextBlock Classes="name" Text="进近" />
+                    <TextBlock Classes="name" Text="{views:T '进近'}" />
                     <ComboBox Grid.Column="1" ItemsSource="{Binding RunwayChoices}" SelectedItem="{Binding SelectedRunway}" HorizontalAlignment="Stretch" />
                     <Button Grid.Column="2" Classes="act" Content="ILS" Command="{Binding ApproachCommand}" />
-                    <Button Grid.Column="3" Classes="act" Content="取消" Command="{Binding OrderCommand}" CommandParameter="XAPP" />
-                    <Button Grid.Column="4" Classes="act" Content="复飞" Command="{Binding OrderCommand}" CommandParameter="GA" />
+                    <Button Grid.Column="3" Classes="act" Content="{views:T '取消'}" Command="{Binding OrderCommand}" CommandParameter="XAPP" />
+                    <Button Grid.Column="4" Classes="act" Content="{views:T '复飞'}" Command="{Binding OrderCommand}" CommandParameter="GA" />
                   </Grid>
                 </Border>
 
                 <!-- 起落航线 -->
                 <Border Classes="block" IsVisible="{Binding IsAirborneSelected}">
                   <Grid ColumnDefinitions="44,*">
-                    <TextBlock Classes="name" Text="起落" VerticalAlignment="Top" Margin="0,5,0,0" />
+                    <TextBlock Classes="name" Text="{views:T '起落'}" VerticalAlignment="Top" Margin="0,5,0,0" />
                     <UniformGrid Grid.Column="1" Columns="4" Rows="2" ColumnSpacing="4" RowSpacing="4">
-                      <Button Classes="act" Content="左三边" Command="{Binding RunwayOrderCommand}" CommandParameter="ELD" ToolTip.Tip="加入左三边，跑道用上面选的" />
-                      <Button Classes="act" Content="右三边" Command="{Binding RunwayOrderCommand}" CommandParameter="ERD" ToolTip.Tip="加入右三边，跑道用上面选的" />
-                      <Button Classes="act" Content="五边" Command="{Binding RunwayOrderCommand}" CommandParameter="EF" ToolTip.Tip="直接加入五边，跑道用上面选的" />
-                      <Button Classes="act" Content="延长" Command="{Binding OrderCommand}" CommandParameter="EXT" ToolTip.Tip="延长当前这一边，TC / TD / TB 转下一边" />
-                      <Button Classes="act" Content="连续" Command="{Binding OrderCommand}" CommandParameter="TG" ToolTip.Tip="触地复飞" />
-                      <Button Classes="act" Content="停起" Command="{Binding OrderCommand}" CommandParameter="SG" ToolTip.Tip="落地停下，等 GO 再起飞" />
-                      <Button Classes="act" Content="通场" Command="{Binding OrderCommand}" CommandParameter="LA" ToolTip.Tip="低空通场" />
-                      <Button Classes="act" Content="全停" Command="{Binding OrderCommand}" CommandParameter="FS" ToolTip.Tip="落地全停" />
+                      <Button Classes="act" Content="{views:T '左三边'}" Command="{Binding RunwayOrderCommand}" CommandParameter="ELD" ToolTip.Tip="{views:T '加入左三边，跑道用上面选的'}" />
+                      <Button Classes="act" Content="{views:T '右三边'}" Command="{Binding RunwayOrderCommand}" CommandParameter="ERD" ToolTip.Tip="{views:T '加入右三边，跑道用上面选的'}" />
+                      <Button Classes="act" Content="{views:T '五边'}" Command="{Binding RunwayOrderCommand}" CommandParameter="EF" ToolTip.Tip="{views:T '直接加入五边，跑道用上面选的'}" />
+                      <Button Classes="act" Content="{views:T '延长'}" Command="{Binding OrderCommand}" CommandParameter="EXT" ToolTip.Tip="{views:T '延长当前这一边，TC / TD / TB 转下一边'}" />
+                      <Button Classes="act" Content="{views:T '连续'}" Command="{Binding OrderCommand}" CommandParameter="TG" ToolTip.Tip="{views:T '触地复飞'}" />
+                      <Button Classes="act" Content="{views:T '停起'}" Command="{Binding OrderCommand}" CommandParameter="SG" ToolTip.Tip="{views:T '落地停下，等 GO 再起飞'}" />
+                      <Button Classes="act" Content="{views:T '通场'}" Command="{Binding OrderCommand}" CommandParameter="LA" ToolTip.Tip="{views:T '低空通场'}" />
+                      <Button Classes="act" Content="{views:T '全停'}" Command="{Binding OrderCommand}" CommandParameter="FS" ToolTip.Tip="{views:T '落地全停'}" />
                     </UniformGrid>
                   </Grid>
                 </Border>
@@ -301,26 +303,26 @@
                 <!-- 地面 -->
                 <Border Classes="block" IsVisible="{Binding IsGroundSelected}">
                   <UniformGrid Columns="3" Rows="3" ColumnSpacing="4" RowSpacing="4">
-                    <Button Classes="act" Content="推出" Command="{Binding OrderCommand}" CommandParameter="PUSH" ToolTip.Tip="向后直推" />
-                    <Button Classes="act" Content="原地等待" Command="{Binding OrderCommand}" CommandParameter="HP" ToolTip.Tip="停住" />
-                    <Button Classes="act" Content="继续滑行" Command="{Binding OrderCommand}" CommandParameter="RES" ToolTip.Tip="继续滑行；在跑道外等待时表示穿越" />
-                    <Button Classes="act" Content="进跑道" Command="{Binding OrderCommand}" CommandParameter="LUAW" ToolTip.Tip="进跑道等待" />
-                    <Button Classes="act" Content="起飞" Command="{Binding OrderCommand}" CommandParameter="CTO" ToolTip.Tip="许可起飞" />
-                    <Button Classes="act" Content="取消起飞" Command="{Binding OrderCommand}" CommandParameter="CTOC" ToolTip.Tip="取消起飞许可，停住" />
-                    <Button Classes="act" Content="左航线" Command="{Binding OrderCommand}" CommandParameter="CTOMLT" ToolTip.Tip="起飞后飞左起落航线" />
-                    <Button Classes="act" Content="右航线" Command="{Binding OrderCommand}" CommandParameter="CTOMRT" ToolTip.Tip="起飞后飞右起落航线" />
-                    <Button Classes="act" Content="滑跑" Command="{Binding OrderCommand}" CommandParameter="GO" ToolTip.Tip="停在跑道上的飞机再起飞" />
+                    <Button Classes="act" Content="{views:T '推出'}" Command="{Binding OrderCommand}" CommandParameter="PUSH" ToolTip.Tip="{views:T '向后直推'}" />
+                    <Button Classes="act" Content="{views:T '原地等待'}" Command="{Binding OrderCommand}" CommandParameter="HP" ToolTip.Tip="{views:T '停住'}" />
+                    <Button Classes="act" Content="{views:T '继续滑行'}" Command="{Binding OrderCommand}" CommandParameter="RES" ToolTip.Tip="{views:T '继续滑行；在跑道外等待时表示穿越'}" />
+                    <Button Classes="act" Content="{views:T '进跑道'}" Command="{Binding OrderCommand}" CommandParameter="LUAW" ToolTip.Tip="{views:T '进跑道等待'}" />
+                    <Button Classes="act" Content="{views:T '起飞'}" Command="{Binding OrderCommand}" CommandParameter="CTO" ToolTip.Tip="{views:T '许可起飞'}" />
+                    <Button Classes="act" Content="{views:T '取消起飞'}" Command="{Binding OrderCommand}" CommandParameter="CTOC" ToolTip.Tip="{views:T '取消起飞许可，停住'}" />
+                    <Button Classes="act" Content="{views:T '左航线'}" Command="{Binding OrderCommand}" CommandParameter="CTOMLT" ToolTip.Tip="{views:T '起飞后飞左起落航线'}" />
+                    <Button Classes="act" Content="{views:T '右航线'}" Command="{Binding OrderCommand}" CommandParameter="CTOMRT" ToolTip.Tip="{views:T '起飞后飞右起落航线'}" />
+                    <Button Classes="act" Content="{views:T '滑跑'}" Command="{Binding OrderCommand}" CommandParameter="GO" ToolTip.Tip="{views:T '停在跑道上的飞机再起飞'}" />
                   </UniformGrid>
                 </Border>
 
                 <!-- 应答机 -->
                 <Border Classes="block">
                   <Grid ColumnDefinitions="44,*,48,48,48" ColumnSpacing="4">
-                    <TextBlock Classes="name" Text="应答" />
-                    <TextBox x:Name="SquawkBox" Grid.Column="1" Classes="mono" Text="{Binding SquawkInput}" PlaceholderText="码 ↵" MaxLength="4" />
-                    <Button Grid.Column="2" Classes="act" Content="C" ToolTip.Tip="C 模式" Command="{Binding OrderCommand}" CommandParameter="SQC" />
-                    <Button Grid.Column="3" Classes="act" Content="待机" Command="{Binding OrderCommand}" CommandParameter="SQS" />
-                    <Button Grid.Column="4" Classes="act" Content="识别" Command="{Binding OrderCommand}" CommandParameter="ID" />
+                    <TextBlock Classes="name" Text="{views:T '应答'}" />
+                    <TextBox x:Name="SquawkBox" Grid.Column="1" Classes="mono" Text="{Binding SquawkInput}" PlaceholderText="{views:T '码 ↵'}" MaxLength="4" />
+                    <Button Grid.Column="2" Classes="act" Content="C" ToolTip.Tip="{views:T 'C 模式'}" Command="{Binding OrderCommand}" CommandParameter="SQC" />
+                    <Button Grid.Column="3" Classes="act" Content="{views:T '待机'}" Command="{Binding OrderCommand}" CommandParameter="SQS" />
+                    <Button Grid.Column="4" Classes="act" Content="{views:T '识别'}" Command="{Binding OrderCommand}" CommandParameter="ID" />
                   </Grid>
                 </Border>
 
@@ -335,7 +337,7 @@
                   </ItemsControl>
                 </Border>
 
-                <Button Classes="danger act" Margin="12,10" Content="删除航空器" Command="{Binding OrderCommand}" CommandParameter="DEL" />
+                <Button Classes="danger act" Margin="12,10" Content="{views:T '删除航空器'}" Command="{Binding OrderCommand}" CommandParameter="DEL" />
               </StackPanel>
             </ScrollViewer>
           </Panel>

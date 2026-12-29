@@ -4,6 +4,8 @@
     <InternalsVisibleTo Include="AtcTrainer.Tests" />
     <!-- github.com/vatsimnetwork/euroscope-performance-data，MIT，Copyright (c) 2023 VATSIM Inc -->
     <EmbeddedResource Include="Data/AircraftPerformance.txt" LogicalName="AircraftPerformance.txt" />
+    <!-- 英文界面文字，见 Util/L.cs -->
+    <EmbeddedResource Include="Data/en.txt" LogicalName="en.txt" />
   </ItemGroup>
   <!-- 不是 dotnet publish 出来的编译默认打开调试模式（可自定义服务器），见 Settings/DebugOptions.cs -->
   <ItemGroup Condition="'$(_IsPublishing)' != 'true'">

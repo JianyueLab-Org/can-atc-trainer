@@ -9,7 +9,7 @@ public sealed class MetresKmh : IUnitSystem
     private const double KmhPerKnot = 1.852;
 
     public string Id => "m-kmh";
-    public string Name => "米 / 公里每小时";
+    public string Name => AtcTrainer.L.T("米 / 公里每小时");
     public string AltitudeUnit => "M";
     public string SpeedUnit => "KM/H";
 

@@ -17,7 +17,9 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             Log.Setup(AppPaths.DataDirectory, false);
-            var main = new MainViewModel(AppSettings.Load());
+            var settings = AppSettings.Load();
+            L.English = settings.Language == "en";
+            var main = new MainViewModel(settings);
             desktop.MainWindow = new MainWindow { DataContext = main };
             desktop.Exit += (_, _) => main.Dispose();
         }

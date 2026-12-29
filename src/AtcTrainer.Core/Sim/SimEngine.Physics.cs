@@ -81,7 +81,7 @@ public sealed partial class SimEngine
 
         if (p.Pattern is { Option: LandingOption.LowApproach, Leg: PatternLeg.Final } && ac.GlideslopeCaptured && ac.AltitudeFt <= Scenario.AirportElevationFt + 200)
         {
-            Say(ac, $"低空通场，跑道 {p.Pattern.Runway.Id}");
+            Say(ac, L.F($"低空通场，跑道 {p.Pattern.Runway.Id}"));
             StartLap(ac, p);
             return;
         }
@@ -93,10 +93,10 @@ public sealed partial class SimEngine
         ac.VerticalSpeedFpm = ac.BankDeg = ac.PitchDeg = 0;
         if (p.Pattern?.Option == LandingOption.TouchAndGo)
         {
-            Say(ac, $"触地复飞，跑道 {ac.AssignedRunway.Id}");
+            Say(ac, L.F($"触地复飞，跑道 {ac.AssignedRunway.Id}"));
             RollAgain(ac, p);
         }
-        else Say(ac, $"已着陆，跑道 {ac.AssignedRunway.Id}");
+        else Say(ac, L.F($"已着陆，跑道 {ac.AssignedRunway.Id}"));
     }
 
     /// <summary>算出要飞的航向（真）；null 表示盘旋，一直转。</summary>
@@ -140,7 +140,7 @@ public sealed partial class SimEngine
             p.HoldHeadingTrue = ac.HeadingTrue;
             if (ac.Lateral != LateralMode.Route || p.RouteRunway is not null || p.RouteEndReported) continue;
             p.RouteEndReported = true;
-            Say(ac, $"航路飞完，保持航向 {HeadingText(ToMagnetic(ac.HeadingTrue))}，请指示");
+            Say(ac, L.F($"航路飞完，保持航向 {HeadingText(ToMagnetic(ac.HeadingTrue))}，请指示"));
         }
         return p.HoldHeadingTrue;
     }
@@ -219,8 +219,11 @@ public sealed partial class SimEngine
             // 压坡度要几秒，提前量 = 转弯半径部分 + 这几秒飞过的横向距离
             var lead = TurnRadius(ac.GroundSpeedKt, maxRate) * (1 - Math.Cos(angle * Rad))
                 + ac.GroundSpeedKt / 3600 * 3 * Math.Abs(Math.Sin(angle * Rad));
-            var capture = before is > 1 and < 35 && Math.Abs(angle) <= 95
-                && ((Math.Abs(offset) < 0.1 && Math.Abs(angle) < 30) || (offset * angle < 0 && Math.Abs(offset) <= lead));
+            // 放宽：偏一点、已经穿过去、正在飞离都直接截获，自己压回来，不绕一圈重来。大角度切入时仍等到提前量再转
+            var near = Math.Abs(offset) <= Math.Clamp(before * 0.2, 0.1, 2);
+            var closing = offset * angle < 0;
+            var capture = before is > 1 and < 35 && Math.Abs(angle) <= 100
+                && (near && (!closing || Math.Abs(angle) <= 45) || closing && Math.Abs(offset) <= lead);
             if (!capture) return Intercept(ac, p, course, before, offset, tas, maxRate);
             ac.LocalizerCaptured = true;
             ac.Phase = FlightPhase.Approach;
@@ -228,13 +231,13 @@ public sealed partial class SimEngine
             ac.Turn = TurnDirection.Shortest;
             p.TurnRemaining = 0;
             ac.RouteIndex = ac.Route.Count;
-            Say(ac, $"已截获 ILS{runway.Id} 航向道");
+            Say(ac, L.F($"已截获 ILS{runway.Id} 航向道"));
         }
 
         if (p.Pattern is not null && before is > 0.1 and < 0.5 && (Math.Abs(offset) > 0.06 || ac.AltitudeFt > GlidePath(before) + 250))
         {
             GoAround(ac, null);
-            Say(ac, "没有对正跑道，复飞");
+            Say(ac, L.T("没有对正跑道，复飞"));
             return course;
         }
         if (p.LocalizerOnly)
@@ -243,31 +246,31 @@ public sealed partial class SimEngine
             {
                 EnterLateral(ac, LateralMode.Heading);
                 ac.AssignedHeadingMag = ToMagnetic(course);
-                Say(ac, "已飞越跑道入口，没有进近许可，请指示");
+                Say(ac, L.T("已飞越跑道入口，没有进近许可，请指示"));
                 return course;
             }
         }
         else if (!ac.GlideslopeCaptured)
         {
             var glide = GlidePath(before);
-            // 只从下方或略高处截获；偏高太多要等高度降下来
-            if (ac.AltitudeFt >= glide - 60 && ac.AltitudeFt <= glide + 300)
+            // 略低或偏高都截获，越远允许偏高越多；再高的由 CaptureFromAbove 先追下来
+            if (ac.AltitudeFt >= glide - 100 && ac.AltitudeFt <= glide + Math.Clamp(before * 120, 300, 800))
             {
                 ac.GlideslopeCaptured = true;
                 ac.AssignedVsFpm = null;
                 ac.Expedite = false;
-                Say(ac, $"已截获 ILS{runway.Id} 下滑道");
+                Say(ac, L.F($"已截获 ILS{runway.Id} 下滑道"));
             }
-            else if (before < 1.5)
+            else if (before < 1)
             {
                 GoAround(ac, null);
-                Say(ac, "未能建立下滑道，复飞");
+                Say(ac, L.T("未能建立下滑道，复飞"));
                 return course;
             }
-            else if (before < 8 && ac.AltitudeFt > glide + 1000 && !p.TooHighReported)
+            else if (before < 8 && ac.AltitudeFt > glide + before * 250 && !p.TooHighReported)
             {
                 p.TooHighReported = true;
-                Say(ac, $"高于下滑道 {Units.FormatAltitude(ac.AltitudeFt - glide)} {Units.AltitudeUnit}");
+                Say(ac, L.F($"高于下滑道 {Units.FormatAltitude(ac.AltitudeFt - glide)} {Units.AltitudeUnit}"));
             }
         }
         if (p.STurns > 0 && before > 1.5)
@@ -285,8 +288,11 @@ public sealed partial class SimEngine
     {
         if (ac.AssignedHeadingMag is { } heading) return ToTrue(heading);
         if (ac.RouteIndex < ac.Route.Count && !JoinsFinal(ac, course, before, offset)) return FlyRoute(ac, p, tas, maxRate);
-        // 位置合适：30 度切入
-        if (before > 8 && Math.Abs(offset) < before) return Steer(course - Math.Sign(offset) * 30, tas);
+        // 位置合适：30 度切入，近一些就 45 度；背着跑道飞的要多留转弯的距离
+        var aside = Math.Abs(offset);
+        var join = Math.Abs(Geo.TurnDelta(course, ac.TrackTrue)) > 100 ? 6 : 3;
+        if (before > 8 && aside < before || before - aside * 1.8 > join) return Steer(course - Math.Sign(offset) * 30, tas);
+        if (before - aside > join) return Steer(course - Math.Sign(offset) * 45, tas);
         // 太近或已飞过：先飞到五边 12 海里外、侧面 4 海里处，再切入
         var gate = Geo.Destination(ac.AssignedRunway!.Threshold, course + 180, Math.Clamp(before, 12, 25));
         gate = Geo.Destination(gate, course + (offset >= 0 ? 90 : -90), 4);
@@ -298,7 +304,7 @@ public sealed partial class SimEngine
     {
         var threshold = ac.AssignedRunway!.Threshold;
         for (var i = ac.RouteIndex; i < ac.Route.Count; i++)
-            if (Math.Abs(Geo.CrossTrackNm(threshold, course, ac.Route[i].Position)) > 0.4) return false;
+            if (Math.Abs(Geo.CrossTrackNm(threshold, course, ac.Route[i].Position)) > 1) return false;
         // 30 度切入要用的距离，加 2 海里余量，要在第一个点之前切上
         return before - Math.Abs(offset) * 1.8 - 2 > -Geo.AlongTrackNm(threshold, course, ac.Route[ac.RouteIndex].Position);
     }
@@ -342,9 +348,9 @@ public sealed partial class SimEngine
         if (p.TurnRemaining != 0) p.TurnRemaining -= turned;
     }
 
-    /// <summary>已在航向道上、比下滑道高得不多：机组会自己加大下降率从上方截获，不受指定高度限制。</summary>
+    /// <summary>已在航向道上、比下滑道高：机组会自己加大下降率从上方截获，不受指定高度限制。</summary>
     private bool CaptureFromAbove(Aircraft ac) => !_pilots[ac].LocalizerOnly && ac is { LocalizerCaptured: true, GlideslopeCaptured: false }
-        && ToThreshold(ac) is > 3 and < 12 and var before && ac.AltitudeFt - GlidePath(before) is > 0 and <= 1000;
+        && ToThreshold(ac) is > 1 and < 20 and var before && ac.AltitudeFt - GlidePath(before) is > 0 and <= 2500;
 
     /// <summary>没有指定时的下降率：不陡于 3 度；同时要减速就减半，慢下来才下得动。</summary>
     private double DescentRate(Aircraft ac, Pilot p)
@@ -363,9 +369,9 @@ public sealed partial class SimEngine
     {
         double target;
         if (ac.GlideslopeCaptured)
-            target = -ac.GroundSpeedKt * GlideTan * FeetPerNm / 60 + Math.Clamp((GlidePath(ToThreshold(ac)) - ac.AltitudeFt) * 8, -500, 500);
+            target = -ac.GroundSpeedKt * GlideTan * FeetPerNm / 60 + Math.Clamp((GlidePath(ToThreshold(ac)) - ac.AltitudeFt) * 8, -1000, 500);
         else if (CaptureFromAbove(ac))
-            target = -ac.GroundSpeedKt * GlideTan * FeetPerNm / 60 - 700;
+            target = -ac.GroundSpeedKt * GlideTan * FeetPerNm / 60 - Math.Clamp(ac.AltitudeFt - GlidePath(ToThreshold(ac)), 700, 1300);
         else
         {
             var delta = ac.AssignedAltitudeFt - ac.AltitudeFt;
@@ -505,7 +511,7 @@ public sealed partial class SimEngine
             p.PushRemainingNm -= ac.GroundSpeedKt * Step / 3600;
             if (p.PushRemainingNm > 0) return;
             p.PushRemainingNm = ac.GroundSpeedKt = 0;
-            Say(ac, "推出完成，等待滑行");
+            Say(ac, L.T("推出完成，等待滑行"));
             return;
         }
         var moving = p.TaxiPath.Count > 0 && !p.TaxiHeld && !MustWait(ac, p);
@@ -529,10 +535,10 @@ public sealed partial class SimEngine
         if (p is { DepartureRunway: { } lined, LineUp: true })
         {
             ac.HeadingTrue = ac.TrackTrue = lined.HeadingTrue;
-            Say(ac, $"已进跑道 {lined.Id}，等待起飞许可");
+            Say(ac, L.F($"已进跑道 {lined.Id}，等待起飞许可"));
         }
         else if (p.DepartureRunway is not null) BeginRoll(ac, p);
-        else Say(ac, "已滑到指定位置，等待指令");
+        else Say(ac, L.T("已滑到指定位置，等待指令"));
     }
 
     /// <summary>已在跑道前半段（含交叉口起飞）直接滑跑，否则先滑到入口。</summary>
@@ -590,7 +596,7 @@ public sealed partial class SimEngine
             if (along < -0.15 || along > r.LengthNm + 0.15 || Math.Abs(here) is < 0.02 or > 0.05) continue;
             if (Math.Sign(here) == Math.Sign(there) && Math.Abs(there) >= Math.Abs(here)) continue;
             p.HoldingShort = r;
-            Say(ac, $"在跑道 {r.Id} 外等待");
+            Say(ac, L.F($"在跑道 {r.Id} 外等待"));
             return true;
         }
         return false;
@@ -624,7 +630,7 @@ public sealed partial class SimEngine
         p.DepartureRunway = null;
         Takeoffs++;
         if (p.Pattern is not null) StartLap(ac, p);
-        Say(ac, "离地");
+        Say(ac, L.T("离地"));
     }
 
     private void Rollout(Aircraft ac, Pilot p)
@@ -636,7 +642,7 @@ public sealed partial class SimEngine
         if (stopAndGo)
         {
             if (ac.GroundSpeedKt > 0) return;
-            if (p.Pattern!.StoppedSeconds == 0) Say(ac, $"已停在跑道 {p.Pattern.Runway.Id} 上");
+            if (p.Pattern!.StoppedSeconds == 0) Say(ac, L.F($"已停在跑道 {p.Pattern.Runway.Id} 上"));
             p.Pattern.StoppedSeconds += Step;
             if (p.Pattern.StopSeconds is { } wait && p.Pattern.StoppedSeconds >= wait) RollAgain(ac, p);
             return;
@@ -645,13 +651,16 @@ public sealed partial class SimEngine
         if (p.VacatedSeconds < 0)
         {
             p.VacatedSeconds = 0;
-            Say(ac, $"正在脱离跑道 {ac.AssignedRunway?.Id}");
+            Say(ac, L.F($"正在脱离跑道 {ac.AssignedRunway?.Id}"));
         }
         p.VacatedSeconds += Step;
         if (p.VacatedSeconds >= 20) Remove(ac);
     }
 
     // —— 状态文字 ——
+
+    /// <summary>暂停时换了语言，重写各机的现状文字。</summary>
+    public void RefreshStatus() => UpdateStatus();
 
     private void UpdateStatus()
     {
@@ -663,12 +672,12 @@ public sealed partial class SimEngine
         var p = _pilots[ac];
         ac.Status = ac.Phase switch
         {
-            FlightPhase.Pending => Countdown(ac.SpawnAt - Time) + "后入场",
-            FlightPhase.Parked => "停放",
-            FlightPhase.Taxi => p.PushRemainingNm > 0 ? "推出" : p.HoldingShort is { } h ? $"跑道 {h.Id} 外等待" : p.GiveWayTo is { } g ? $"让 {g.Callsign} 先行"
-                : p is { LineUp: true, DepartureRunway: { } l } ? (p.TaxiPath.Count > 0 ? $"进跑道 {l.Id}" : $"跑道 {l.Id} 上等待") : p.TaxiHeld ? "滑行中停住" : p.DepartureRunway is { } r ? $"滑向跑道 {r.Id}" : p.TaxiPath.Count > 0 ? "滑行" : "等待指令",
-            FlightPhase.Takeoff => $"起飞滑跑 {p.DepartureRunway?.Id}",
-            FlightPhase.Rollout => p.Pattern is { StoppedSeconds: > 0 } ? "停在跑道上" : p.VacatedSeconds >= 0 ? "脱离跑道" : "着陆滑跑",
+            FlightPhase.Pending => L.F($"{Countdown(ac.SpawnAt - Time)}后入场"),
+            FlightPhase.Parked => L.T("停放"),
+            FlightPhase.Taxi => p.PushRemainingNm > 0 ? L.T("推出") : p.HoldingShort is { } h ? L.F($"跑道 {h.Id} 外等待") : p.GiveWayTo is { } g ? L.F($"让 {g.Callsign} 先行")
+                : p is { LineUp: true, DepartureRunway: { } l } ? (p.TaxiPath.Count > 0 ? L.F($"进跑道 {l.Id}") : L.F($"跑道 {l.Id} 上等待")) : p.TaxiHeld ? L.T("滑行中停住") : p.DepartureRunway is { } r ? L.F($"滑向跑道 {r.Id}") : p.TaxiPath.Count > 0 ? L.T("滑行") : L.T("等待指令"),
+            FlightPhase.Takeoff => L.F($"起飞滑跑 {p.DepartureRunway?.Id}"),
+            FlightPhase.Rollout => p.Pattern is { StoppedSeconds: > 0 } ? L.T("停在跑道上") : p.VacatedSeconds >= 0 ? L.T("脱离跑道") : L.T("着陆滑跑"),
             _ => FlyingStatus(ac, p)
         };
     }
@@ -676,21 +685,21 @@ public sealed partial class SimEngine
     private static string Countdown(TimeSpan left)
     {
         var seconds = Math.Max(0, (int)Math.Ceiling(left.TotalSeconds));
-        return seconds >= 60 ? $"{seconds / 60} 分 {seconds % 60:00} 秒" : $"{seconds} 秒";
+        return seconds >= 60 ? L.F($"{seconds / 60} 分 {seconds % 60:00} 秒") : L.F($"{seconds} 秒");
     }
 
-    private string FlyingStatus(Aircraft ac, Pilot p) => p.CircleRemaining > 0 ? $"{(p.OrbitLeft ? "左" : "右")}转 360" : ac.Lateral switch
+    private string FlyingStatus(Aircraft ac, Pilot p) => p.CircleRemaining > 0 ? L.F($"{(p.OrbitLeft ? L.T("左") : L.T("右"))}转 360") : ac.Lateral switch
     {
         LateralMode.Pattern => PatternStatus(p.Pattern!),
-        LateralMode.Approach when p.Pattern is { Leg: PatternLeg.Final } s && ac.GlideslopeCaptured => $"五边 {s.Runway.Id}{OptionText(s)}",
-        LateralMode.Heading => $"航向 {HeadingText(ac.AssignedHeadingMag ?? ToMagnetic(p.HoldHeadingTrue))}",
-        LateralMode.Orbit => p.OrbitLeft ? "左盘旋" : "右盘旋",
-        LateralMode.Hold => $"{(p.Hold!.Phase == HoldPhase.ToFix ? "前往等待点" : p.Hold.Left ? "左等待" : "右等待")} {p.Hold.Fix.Name}",
-        LateralMode.Approach when ac.GlideslopeCaptured => $"ILS{ac.AssignedRunway?.Id} 下滑道",
-        LateralMode.Approach when ac.LocalizerCaptured => $"ILS{ac.AssignedRunway?.Id} 航向道",
-        LateralMode.Approach => $"切入 ILS{ac.AssignedRunway?.Id}",
-        _ when ac.RouteIndex < ac.Route.Count => $"飞往 {ac.Route[ac.RouteIndex].Name}",
-        _ when p.Tokens.Count > 0 && p.Tokens.TrueForAll(t => t.Leg is null) => "航路点找不到，保持航向",
-        _ => "航路飞完，保持航向"
+        LateralMode.Approach when p.Pattern is { Leg: PatternLeg.Final } s && ac.GlideslopeCaptured => L.F($"五边 {s.Runway.Id}{OptionText(s)}"),
+        LateralMode.Heading => L.F($"航向 {HeadingText(ac.AssignedHeadingMag ?? ToMagnetic(p.HoldHeadingTrue))}"),
+        LateralMode.Orbit => p.OrbitLeft ? L.T("左盘旋") : L.T("右盘旋"),
+        LateralMode.Hold => $"{(p.Hold!.Phase == HoldPhase.ToFix ? L.T("前往等待点") : p.Hold.Left ? L.T("左等待") : L.T("右等待"))} {p.Hold.Fix.Name}",
+        LateralMode.Approach when ac.GlideslopeCaptured => L.F($"ILS{ac.AssignedRunway?.Id} 下滑道"),
+        LateralMode.Approach when ac.LocalizerCaptured => L.F($"ILS{ac.AssignedRunway?.Id} 航向道"),
+        LateralMode.Approach => L.F($"切入 ILS{ac.AssignedRunway?.Id}"),
+        _ when ac.RouteIndex < ac.Route.Count => L.F($"飞往 {ac.Route[ac.RouteIndex].Name}"),
+        _ when p.Tokens.Count > 0 && p.Tokens.TrueForAll(t => t.Leg is null) => L.T("航路点找不到，保持航向"),
+        _ => L.T("航路飞完，保持航向")
     };
 }

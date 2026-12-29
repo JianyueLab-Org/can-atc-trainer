@@ -15,15 +15,26 @@ public partial class HelpWindow : Window
 
     public HelpWindow(IReadOnlyList<Command> commands) : this()
     {
-        _rows.AddRange(commands.GroupBy(c => c.Category).SelectMany(g => g)
-            .Select(c => new HelpRow(c.Category, c.Usage, string.Join(" ", c.Names.Skip(1)), c.Description)));
-        List.ItemsSource = _rows;
-        Search.TextChanged += (_, _) =>
-        {
-            var q = Search.Text?.Trim() ?? "";
-            List.ItemsSource = _rows.Where(r => $"{r.Category} {r.Usage} {r.Aliases} {r.Description}".Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
-        };
+        Fill(commands);
+        void Refill() => Fill(commands);
+        L.Changed += Refill;
+        Closed += (_, _) => L.Changed -= Refill;
+        Search.TextChanged += (_, _) => Filter();
         Opened += (_, _) => Search.Focus();
+    }
+
+    private void Fill(IReadOnlyList<Command> commands)
+    {
+        _rows.Clear();
+        _rows.AddRange(commands.GroupBy(c => c.Category).SelectMany(g => g)
+            .Select(c => new HelpRow(L.T(c.Category), L.T(c.Usage), string.Join(" ", c.Names.Skip(1)), L.T(c.Description))));
+        Filter();
+    }
+
+    private void Filter()
+    {
+        var q = Search.Text?.Trim() ?? "";
+        List.ItemsSource = _rows.Where(r => $"{r.Category} {r.Usage} {r.Aliases} {r.Description}".Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
     }
 
     protected override void OnKeyDown(KeyEventArgs e)

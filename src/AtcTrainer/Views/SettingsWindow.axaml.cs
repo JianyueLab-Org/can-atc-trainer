@@ -18,7 +18,7 @@ public partial class SettingsWindow : Window
 
     private async void OnPickClient(object? sender, RoutedEventArgs e)
     {
-        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "选择 can-controller-client 目录" });
+        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = L.T("选择 can-controller-client 目录") });
         if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } path && DataContext is SettingsViewModel vm) vm.ClientDirectory = path;
     }
 

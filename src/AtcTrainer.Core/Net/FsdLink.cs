@@ -45,7 +45,7 @@ public sealed class FsdLink : IDisposable
     public void Start(AppSettings settings)
     {
         string cid = FsdProtocol.Sanitize(settings.Cid), password = FsdProtocol.Sanitize(settings.Password);
-        if (cid.Length == 0 || password.Length == 0) throw new InvalidOperationException("请先填写 CID 和密码。");
+        if (cid.Length == 0 || password.Length == 0) throw new InvalidOperationException(L.T("请先填写 CID 和密码。"));
         Stop();
         Privacy.Protect(cid, password);
         var name = FsdProtocol.Sanitize(settings.RealName);
@@ -66,7 +66,7 @@ public sealed class FsdLink : IDisposable
         var list = await _directory(token).ConfigureAwait(false);
         if (list?.Any(Is) == true) return options;
         token.ThrowIfCancellationRequested();
-        Raise(Notice, list is null ? "取不到服务器列表，已改用默认服务器。" : "所选服务器不在公共列表里，已改用默认服务器。");
+        Raise(Notice, list is null ? L.T("取不到服务器列表，已改用默认服务器。") : L.T("所选服务器不在公共列表里，已改用默认服务器。"));
         return options with { Host = ServerDirectory.Default.Host, Port = ServerDirectory.Default.Port };
     }
 
@@ -132,7 +132,7 @@ public sealed class FsdLink : IDisposable
             {
                 if (!session.Fail()) return;
                 foreach (var entry in session.Connections.Values) entry.Link.Stop();
-                if (_session == session) Raise(Notice, $"联网已停止：{message}");
+                if (_session == session) Raise(Notice, L.F($"联网已停止：{message}"));
             }
         };
 

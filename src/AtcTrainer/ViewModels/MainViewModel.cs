@@ -43,8 +43,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private AircraftRow? _selectedRow;
     [ObservableProperty] private bool _hasSelection;
     [ObservableProperty] private bool _hasScenario;
-    [ObservableProperty] private string _scenarioTitle = "未打开剧本";
-    [ObservableProperty] private string _sectorTitle = "未加载扇区";
+    [ObservableProperty] private string _scenarioTitle = L.T("未打开剧本");
+    [ObservableProperty] private string _sectorTitle = L.T("未加载扇区");
     [ObservableProperty] private string _simTime = "00:00:00";
     [ObservableProperty] private bool _isRunning;
     [ObservableProperty] private double _rate = 1;
@@ -53,7 +53,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// <summary>雷达图上的醒目提示：没有扇区或航路点缺失。空表示没有问题。</summary>
     [ObservableProperty] private string _routeWarning = "";
     [ObservableProperty] private string _rateText = "";
-    [ObservableProperty] private string _linkText = "离线";
+    [ObservableProperty] private string _linkText = L.T("离线");
 
     // —— 选中航空器 ——
     [ObservableProperty] private string _detailTitle = "";
@@ -105,8 +105,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Plugins = new PluginManager(Sim);
         Plugins.Message += m => Ui(() => Write(m));
         Plugins.Changed += () => Ui(ApplyPlugins);
-        Sim.Spawned += a => { Write("入场", a.Callsign); SyncRows(); };
-        Sim.Removed += a => { Write("离场", a.Callsign); SyncRows(); };
+        Sim.Spawned += a => { Write(L.T("入场"), a.Callsign); SyncRows(); };
+        Sim.Removed += a => { Write(L.T("离场"), a.Callsign); SyncRows(); };
         Sim.PilotMessage += OnPilotMessage;
         Link.Notice += m => Ui(() => Write(m));
         Link.StatusChanged += s => Ui(() => OnLinkStatus(s));
@@ -137,7 +137,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         catch (Exception e)
         {
             Sim.Paused = true;
-            Write($"仿真出错，已暂停：{e.Message}", kind: LogKind.Error);
+            Write(L.F($"仿真出错，已暂停：{e.Message}"), kind: LogKind.Error);
         }
         if (Link.Active) Link.Sync(Sim.Aircraft);
         if (!Sim.Paused) Ticked?.Invoke();
@@ -154,9 +154,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Rate = Sim.Rate;
         RateText = Sim.Rate == 1 ? "" : $"{Sim.Rate:0.##}×";
         var pending = Rows.Count(r => r.IsPending);
-        CountText = $"在场 {Rows.Count - pending} · 待入场 {pending}";
+        CountText = L.F($"在场 {Rows.Count - pending} · 待入场 {pending}");
         IsLinked = Link.Active;
-        LinkText = Link.Active ? $"在线 {Link.OnlineCount}/{Rows.Count - pending}" : "离线";
+        LinkText = Link.Active ? L.F($"在线 {Link.OnlineCount}/{Rows.Count - pending}") : L.T("离线");
         RefreshDetail();
     }
 
@@ -192,8 +192,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (_dismissedWarning.Length > 0 && missing.All(_dismissedWarning.Split(' ').Contains)) { RouteWarning = ""; return; }
         _fullWarning = string.Join(' ', missing);
         RouteWarning = missing.Count == 0 ? ""
-            : Sim.Nav.IsEmpty ? "没有导航数据，飞机不能沿航路飞。请在“设置 → 仿真”指定管制客户端目录，或打开 .sct 扇区"
-            : $"{missing.Count} 个航路点找不到，飞机会跳过、直飞下一点：{string.Join(' ', missing.Take(8))}{(missing.Count > 8 ? " …" : "")}";
+            : Sim.Nav.IsEmpty ? L.T("没有导航数据，飞机不能沿航路飞。请在“设置 → 仿真”指定管制客户端目录，或打开 .sct 扇区")
+            : L.F($"{missing.Count} 个航路点找不到，飞机会跳过、直飞下一点：{string.Join(' ', missing.Take(8))}{(missing.Count > 8 ? " …" : "")}");
     }
 
     // —— 选中 ——
@@ -226,18 +226,18 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var u = Sim.Units;
         DetailTitle = a.Callsign;
         DetailRoute = string.Join("  ", new[] { a.Type, $"{a.Plan.Departure} → {a.Plan.Destination}" }.Where(s => s.Trim(' ', '→').Length > 0));
-        DetailStatus = a.Status + (a.PendingCommands > 0 ? $"（{a.PendingCommands} 条指令待执行）" : "");
+        DetailStatus = a.Status + (a.PendingCommands > 0 ? L.F($"（{a.PendingCommands} 条指令待执行）") : "");
         CurrentHeading = AircraftRow.Three(Sim.ToMagnetic(a.HeadingTrue));
         TargetHeading = a.AssignedHeadingMag is { } h ? AircraftRow.Three(h) : a.Lateral switch
         {
-            LateralMode.Route => "航路", LateralMode.Approach => "进近", LateralMode.Hold => "等待", LateralMode.Orbit => "盘旋", LateralMode.Pattern => "航线", _ => "—"
+            LateralMode.Route => L.T("航路"), LateralMode.Approach => L.T("进近"), LateralMode.Hold => L.T("等待"), LateralMode.Orbit => L.T("盘旋"), LateralMode.Pattern => L.T("航线"), _ => "—"
         };
         CurrentAltitude = u.FormatAltitude(a.AltitudeFt);
         TargetAltitude = u.FormatAltitude(a.AssignedAltitudeFt);
         CurrentSpeed = u.FormatSpeed(a.IasKt);
-        TargetSpeed = a.AssignedMach is { } m ? $"M{m:0.00}" : a.AssignedIasKt is { } s ? u.FormatSpeed(s) : "自动";
-        VerticalSpeed = Math.Abs(a.VerticalSpeedFpm) < 50 ? "平飞" : $"{(a.VerticalSpeedFpm > 0 ? "+" : "−")}{Math.Abs(Math.Round(a.VerticalSpeedFpm / 100) * 100):0} FPM";
-        Squawk = a.Squawk + a.Transponder switch { TransponderMode.Standby => " 待机", TransponderMode.Ident => " 识别", _ => " C" };
+        TargetSpeed = a.AssignedMach is { } m ? $"M{m:0.00}" : a.AssignedIasKt is { } s ? u.FormatSpeed(s) : L.T("自动");
+        VerticalSpeed = Math.Abs(a.VerticalSpeedFpm) < 50 ? L.T("平飞") : $"{(a.VerticalSpeedFpm > 0 ? "+" : "−")}{Math.Abs(Math.Round(a.VerticalSpeedFpm / 100) * 100):0} FPM";
+        Squawk = a.Squawk + a.Transponder switch { TransponderMode.Standby => L.T(" 待机"), TransponderMode.Ident => L.T(" 识别"), _ => " C" };
         IsPendingSelected = a.Phase == FlightPhase.Pending;
         IsGroundSelected = a.OnGround;
         IsAirborneSelected = a.Phase is FlightPhase.Airborne or FlightPhase.Approach;
@@ -259,7 +259,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         CommandResult result;
         try { result = Sim.Execute(target, text); }
-        catch (Exception e) { result = CommandResult.Fail($"指令出错：{e.Message}"); }
+        catch (Exception e) { result = CommandResult.Fail(L.F($"指令出错：{e.Message}")); }
         var who = target?.Callsign ?? "";
         Write($"{(source.Length > 0 ? $"[{source}] " : "")}{text}{(result.Message.Length > 0 ? "  " + result.Message : "")}", who, result.Ok ? LogKind.Command : LogKind.Error);
         SyncRows();
@@ -303,7 +303,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (Run(a, $"{verb} {HeadingInput.Trim()}").Ok) HeadingInput = "";
     }
 
-    private string AltitudeText(double feet) => Sim.Units.FormatAltitude(feet) + Sim.Units.AltitudeUnit;
+    internal string AltitudeText(double feet) => Sim.Units.FormatAltitude(feet) + Sim.Units.AltitudeUnit;
 
     [RelayCommand]
     private void NudgeAltitude(string steps)
@@ -343,7 +343,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         var fix = FixInput.Trim().Length > 0 ? FixInput.Trim() : RouteFixes.FirstOrDefault();
         if (Selected is not { } a) return;
-        if (fix is null) Write("没有可等待的点，请先输入航路点。", a.Callsign, LogKind.Error);
+        if (fix is null) Write(L.T("没有可等待的点，请先输入航路点。"), a.Callsign, LogKind.Error);
         else if (Run(a, $"HOLD {fix} {turn}").Ok) FixInput = "";
     }
 
@@ -356,7 +356,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         if (Selected is not { } a) return;
         if (SelectedRunway is { } r) Run(a, $"{verb} {r}");
-        else Write("没有可选的跑道，请用命令行写明跑道号。", a.Callsign, LogKind.Error);
+        else Write(L.T("没有可选的跑道，请用命令行写明跑道号。"), a.Callsign, LogKind.Error);
     }
 
     [RelayCommand]
@@ -367,7 +367,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         if (Selected is not { } a) return;
         try { action.Run(a); }
-        catch (Exception e) { Write($"插件 {action.PluginName} 出错：{e.Message}", a.Callsign, LogKind.Error); }
+        catch (Exception e) { Write(L.F($"插件 {action.PluginName} 出错：{e.Message}"), a.Callsign, LogKind.Error); }
         Refresh();
     }
 
@@ -388,15 +388,15 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         var (target, text) = Resolve(CommandText);
         var verb = text.Split([',', ';']).Last().TrimStart().Split(' ')[0].ToUpperInvariant();
-        var prefix = target is null ? "未选中航空器" : target.Callsign;
+        var prefix = target is null ? L.T("未选中航空器") : target.Callsign;
         if (verb.Length == 0)
         {
-            CommandHint = $"{prefix} · 输入指令，或先写呼号：3396 FH 090　F1 查看全部指令";
+            CommandHint = L.F($"{prefix} · 输入指令，或先写呼号：3396 FH 090　F1 查看全部指令");
             return;
         }
-        if (Sim.Commands.Find(verb) is { } exact) { CommandHint = $"{prefix} · {exact.Usage}　{exact.Description}"; return; }
+        if (Sim.Commands.Find(verb) is { } exact) { CommandHint = $"{prefix} · {L.T(exact.Usage)}　{L.T(exact.Description)}"; return; }
         var matches = Sim.Commands.All.Where(c => c.Names.Any(n => n.StartsWith(verb))).Take(8).Select(c => c.Names[0]).ToList();
-        CommandHint = matches.Count > 0 ? $"{prefix} · {string.Join("  ", matches)}" : $"{prefix} · 没有以 {verb} 开头的指令";
+        CommandHint = matches.Count > 0 ? $"{prefix} · {string.Join("  ", matches)}" : L.F($"{prefix} · 没有以 {verb} 开头的指令");
     }
 
     [RelayCommand]
@@ -445,7 +445,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         {
             var extra = await NavDataAsync();
             var profile = Directory.Exists(path);
-            if (profile && extra is null) { Write("配置包需要管制客户端的 NavData，请在“设置 → 仿真”指定管制客户端目录。", kind: LogKind.Error); return; }
+            if (profile && extra is null) { Write(L.T("配置包需要管制客户端的 NavData，请在“设置 → 仿真”指定管制客户端目录。"), kind: LogKind.Error); return; }
             var nav = await Task.Run(() => profile ? ControllerProfile.Load(path, extra!, ScenarioCenter(Sim.Scenario)) : NavDatabase.Load(path));
             if (ticket != _opening) return;
             nav.Extra = extra;
@@ -453,13 +453,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             SectorTitle = nav.Name;
             Settings.LastSector = path;
             Settings.Save();
-            Write($"已加载扇区 {SectorTitle}：{nav.Points.Count} 个点，{nav.Runways.Count} 个跑道方向，{nav.Procedures.Count} 个程序");
+            Write(L.F($"已加载扇区 {SectorTitle}：{nav.Points.Count} 个点，{nav.Runways.Count} 个跑道方向，{nav.Procedures.Count} 个程序"));
             Warn(nav.Warnings);
             WorldChanged?.Invoke(Sim.Aircraft.Count == 0);
             UpdateRouteWarning();
             Refresh();
         }
-        catch (Exception e) { Write($"打不开扇区文件：{e.Message}", kind: LogKind.Error); }
+        catch (Exception e) { Write(L.F($"打不开扇区文件：{e.Message}"), kind: LogKind.Error); }
     }
 
     public async Task OpenScenarioAsync(string path)
@@ -469,7 +469,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         {
             var scenario = await Task.Run(() => EuroScopeScenario.Load(path));
             Warn(scenario.Warnings);
-            if (scenario.Aircraft.Count == 0) { Write($"{Path.GetFileName(path)} 里没有航空器，没有载入。", kind: LogKind.Error); return; }
+            if (scenario.Aircraft.Count == 0) { Write(L.F($"{Path.GetFileName(path)} 里没有航空器，没有载入。"), kind: LogKind.Error); return; }
             await PrepareNavAsync(scenario, ticket);
             if (ticket != _opening) return;
             Select(null);
@@ -482,19 +482,19 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             Settings.RecentScenarios.Insert(0, path);
             if (Settings.RecentScenarios.Count > 8) Settings.RecentScenarios.RemoveRange(8, Settings.RecentScenarios.Count - 8);
             Settings.Save();
-            Write($"已打开剧本 {ScenarioTitle}：{scenario.Aircraft.Count} 架，按空格开始");
+            Write(L.F($"已打开剧本 {ScenarioTitle}：{scenario.Aircraft.Count} 架，按空格开始"));
             Warn(warnings);
             SyncRows();
             WorldChanged?.Invoke(true);
             Refresh();
         }
-        catch (Exception e) { Write($"打不开剧本：{e.Message}", kind: LogKind.Error); }
+        catch (Exception e) { Write(L.F($"打不开剧本：{e.Message}"), kind: LogKind.Error); }
     }
 
     public void SaveScenario(string path)
     {
-        try { EuroScopeScenario.Save(Sim.Snapshot(), path); Write($"当前局面已存为 {Path.GetFileName(path)}"); }
-        catch (Exception e) { Write($"保存失败：{e.Message}", kind: LogKind.Error); }
+        try { EuroScopeScenario.Save(Sim.Snapshot(), path); Write(L.F($"当前局面已存为 {Path.GetFileName(path)}")); }
+        catch (Exception e) { Write(L.F($"保存失败：{e.Message}"), kind: LogKind.Error); }
     }
 
     public async Task RestoreAsync()
@@ -514,14 +514,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private async Task<NavDataFolder?> LoadNavDataAsync()
     {
         _client = ControllerClientFolder.Locate(Settings.ControllerClientDirectory, AppContext.BaseDirectory);
-        if (_client is null) { Write("没有找到管制客户端的导航数据；可在“设置 → 仿真”指定目录，或打开 .sct 扇区。"); return null; }
+        if (_client is null) { Write(L.T("没有找到管制客户端的导航数据；可在“设置 → 仿真”指定目录，或打开 .sct 扇区。")); return null; }
         try
         {
             var data = await Task.Run(() => new NavDataFolder(_client.NavData));
-            Write($"已读取管制客户端导航数据 AIRAC {data.Cycle}");
+            Write(L.F($"已读取管制客户端导航数据 AIRAC {data.Cycle}"));
             return data;
         }
-        catch (Exception e) { Write($"读不了管制客户端导航数据：{e.Message}", kind: LogKind.Error); return null; }
+        catch (Exception e) { Write(L.F($"读不了管制客户端导航数据：{e.Message}"), kind: LogKind.Error); return null; }
     }
 
     /// <summary>换了管制客户端目录后重新读取。</summary>
@@ -534,7 +534,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             else if (Settings.LastSector.Length > 0) await OpenSectorAsync(Settings.LastSector);
             else await NavDataAsync();
         }
-        catch (Exception e) { Write($"导航数据加载失败：{e.Message}", kind: LogKind.Error); }
+        catch (Exception e) { Write(L.F($"导航数据加载失败：{e.Message}"), kind: LogKind.Error); }
     }
 
     private static LatLon? ScenarioCenter(Scenario scenario) =>
@@ -560,6 +560,27 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Warn(nav.Warnings);
         WorldChanged?.Invoke(false);
         UpdateRouteWarning();
+    }
+
+    // —— 语言 ——
+
+    /// <summary>中文 / 英文。已经写进消息栏的不改。</summary>
+    [RelayCommand]
+    private void SwitchLanguage()
+    {
+        L.English = !L.English;
+        Settings.Language = L.English ? "en" : "zh";
+        Settings.Save();
+        if (!HasScenario) ScenarioTitle = L.T("未打开剧本");
+        if (Sim.Nav.IsEmpty) SectorTitle = L.T("未加载扇区");
+        Sim.RefreshStatus();
+        // 单位制的名称没有变更通知，重建列表
+        UnitSystems.Clear();
+        foreach (var u in Plugins.UnitSystems) UnitSystems.Add(u);
+        OnPropertyChanged(nameof(CurrentUnits));
+        UpdateHint();
+        UpdateRouteWarning();
+        Refresh();
     }
 
     // —— 插件和单位 ——
@@ -610,7 +631,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void SwitchUnit(Func<IUnitSystem, bool> keepsOther, Func<IUnitSystem, string> unit)
     {
         var choices = Plugins.UnitSystems.Where(keepsOther).DistinctBy(unit).ToList();
-        if (choices.Count < 2) { Write("没有别的单位可换。请在“设置 → 插件”启用“公制单位”。"); return; }
+        if (choices.Count < 2) { Write(L.T("没有别的单位可换。请在“设置 → 插件”启用“公制单位”。")); return; }
         var at = choices.FindIndex(u => unit(u) == unit(Sim.Units));
         ChooseUnits(choices[(at + 1) % choices.Count]);
     }
@@ -623,10 +644,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         try
         {
-            if (Link.Active) { Link.Stop(); Write("已全部下线"); }
+            if (Link.Active) { Link.Stop(); Write(L.T("已全部下线")); }
             else Link.Start(Settings);
         }
-        catch (Exception e) { Write($"连接失败：{e.Message}", kind: LogKind.Error); }
+        catch (Exception e) { Write(L.F($"连接失败：{e.Message}"), kind: LogKind.Error); }
         Refresh();
     }
 
@@ -659,7 +680,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void Warn(IReadOnlyList<string> warnings)
     {
         foreach (var w in warnings.Take(12)) Write(w, kind: LogKind.Error);
-        if (warnings.Count > 12) Write($"另有 {warnings.Count - 12} 条警告", kind: LogKind.Error);
+        if (warnings.Count > 12) Write(L.F($"另有 {warnings.Count - 12} 条警告"), kind: LogKind.Error);
     }
 
     public void Write(string text, string source = "", LogKind kind = LogKind.Info)

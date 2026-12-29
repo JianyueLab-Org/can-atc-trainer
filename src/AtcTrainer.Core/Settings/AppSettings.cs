@@ -44,6 +44,10 @@ public sealed class AppSettings
     public List<string> EnabledPlugins { get; set; } = [];
     /// <summary>自带插件已自动启用过一次，之后以用户的开关为准。</summary>
     public bool BundledPluginsEnabled { get; set; }
+    /// <summary>界面语言：zh 或 en。</summary>
+    public string Language { get; set; } = "zh";
+    /// <summary>雷达标牌手动摆放，不自动避让。</summary>
+    public bool ManualLabels { get; set; }
     public string LastScenario { get; set; } = "";
     /// <summary>.sct 文件或管制客户端配置包目录；空 = 按剧本机场自动选配置包。</summary>
     public string LastSector { get; set; } = "";
@@ -62,7 +66,7 @@ public sealed class AppSettings
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
         {
-            settings.Warning = "设置文件读不出来，已使用默认设置。";
+            settings.Warning = L.T("设置文件读不出来，已使用默认设置。");
             Log.For("settings").Warning($"could not read the settings: {e.GetType().Name}");
         }
         settings._path = path;
@@ -79,13 +83,13 @@ public sealed class AppSettings
                 if (settings.Password.Length == 0)
                 {
                     settings.RememberPassword = false;
-                    settings.Warning ??= "这台电脑上没有保存的密码，请重新输入。";
+                    settings.Warning ??= L.T("这台电脑上没有保存的密码，请重新输入。");
                 }
             }
             catch (Exception e) when (IsVaultError(e))
             {
                 settings.RememberPassword = false;
-                settings.Warning ??= "系统凭据库不可用，请重新输入密码。";
+                settings.Warning ??= L.T("系统凭据库不可用，请重新输入密码。");
             }
         }
         Privacy.Protect(settings.Cid, settings.Password);
@@ -111,7 +115,7 @@ public sealed class AppSettings
         }
         catch (Exception e) when (IsVaultError(e))
         {
-            Warning = remember ? "系统凭据库不可用，密码没有保存。" : "无法从系统凭据库删除已保存的密码，请手动删除。";
+            Warning = remember ? L.T("系统凭据库不可用，密码没有保存。") : L.T("无法从系统凭据库删除已保存的密码，请手动删除。");
             RememberPassword = false;
         }
 
@@ -125,7 +129,7 @@ public sealed class AppSettings
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Warning = string.Join(' ', new[] { Warning, "设置文件写不进去，这次的修改没有保存。" }.Where(w => w is not null));
+            Warning = string.Join(' ', new[] { Warning, L.T("设置文件写不进去，这次的修改没有保存。") }.Where(w => w is not null));
             Log.For("settings").Warning($"could not write the settings: {e.GetType().Name}");
         }
     }
@@ -154,6 +158,7 @@ public sealed class AppSettings
         CommandFrequency = (CommandFrequency ?? "").Trim();
         UnitSystemId = string.IsNullOrWhiteSpace(UnitSystemId) ? "ft-kt" : UnitSystemId;
         EnabledPlugins ??= [];
+        Language = Language == "en" ? "en" : "zh";
         LastScenario ??= "";
         LastSector ??= "";
         ControllerClientDirectory ??= "";

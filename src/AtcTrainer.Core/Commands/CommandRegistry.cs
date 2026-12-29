@@ -9,7 +9,7 @@ public sealed class CommandRegistry
     public void Add(Command command)
     {
         foreach (var name in command.Names)
-            if (_byName.ContainsKey(name)) throw new ArgumentException($"指令 {name} 已存在。");
+            if (_byName.ContainsKey(name)) throw new ArgumentException(L.F($"指令 {name} 已存在。"));
         foreach (var name in command.Names) _byName[name] = command;
         _all.Add(command);
     }

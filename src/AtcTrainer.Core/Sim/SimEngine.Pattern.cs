@@ -195,17 +195,17 @@ public sealed partial class SimEngine
 
     private static string PatternStatus(PatternState s) => s.Leg switch
     {
-        PatternLeg.Entry => $"加入{(s.EntryLeg == PatternLeg.Final ? "" : s.Left ? "左" : "右")}{LegName(s.EntryLeg)} {s.Runway.Id}",
-        _ => $"{(s.Left ? "左" : "右")}{LegName(s.Leg)} {s.Runway.Id}{(s.Extend ? "（延长）" : "")}"
+        PatternLeg.Entry => L.F($"加入{(s.EntryLeg == PatternLeg.Final ? "" : s.Left ? L.T("左") : L.T("右"))}{LegName(s.EntryLeg)} {s.Runway.Id}"),
+        _ => $"{(s.Left ? L.T("左") : L.T("右"))}{LegName(s.Leg)} {s.Runway.Id}{(s.Extend ? L.T("（延长）") : "")}"
     } + OptionText(s);
 
     private static string LegName(PatternLeg leg) => leg switch
     {
-        PatternLeg.Upwind => "一边", PatternLeg.Crosswind => "二边", PatternLeg.Downwind => "三边", PatternLeg.Base => "四边", _ => "五边"
+        PatternLeg.Upwind => L.T("一边"), PatternLeg.Crosswind => L.T("二边"), PatternLeg.Downwind => L.T("三边"), PatternLeg.Base => L.T("四边"), _ => L.T("五边")
     };
 
     private static string OptionText(PatternState? s) => s?.Option switch
     {
-        LandingOption.TouchAndGo => " · 连续起落", LandingOption.StopAndGo => " · 停止再起飞", LandingOption.LowApproach => " · 低空通场", _ => ""
+        LandingOption.TouchAndGo => L.T(" · 连续起落"), LandingOption.StopAndGo => L.T(" · 停止再起飞"), LandingOption.LowApproach => L.T(" · 低空通场"), _ => ""
     };
 }

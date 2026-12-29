@@ -28,6 +28,30 @@ public sealed partial class SimEngine
         return distance + Geo.DistanceNm(at, end);
     }
 
+    /// <summary>
+    /// 前方各航路点（从 RouteIndex 起）的预计过点时刻，仿真时间。按现在的表速、高度和各段的风算，不计以后的升降和加减速；
+    /// 被引导离开航路时按直飞下一点算。在地面时没有。
+    /// </summary>
+    public IReadOnlyList<TimeSpan> RouteTimes(Aircraft ac)
+    {
+        if (ac.OnGround || ac.IasKt < 40) return [];
+        var tas = Atmosphere.IasToTas(ac.IasKt, ac.AltitudeFt);
+        var times = new List<TimeSpan>();
+        var at = ac.Position;
+        var time = ac.Phase == FlightPhase.Pending ? ac.SpawnAt : Time;
+        for (var i = ac.RouteIndex; i < ac.Route.Count; i++)
+        {
+            var to = ac.Route[i].Position;
+            var track = Geo.BearingTrue(at, to);
+            var cross = WindKt * Math.Sin((WindFromTrue - track) * Rad);
+            var speed = Math.Max(40, Math.Sqrt(Math.Max(0, tas * tas - cross * cross)) - Headwind(track));
+            time += TimeSpan.FromHours(Geo.DistanceNm(at, to) / speed);
+            times.Add(time);
+            at = to;
+        }
+        return times;
+    }
+
     /// <summary>飞完航路后会自动进近。</summary>
     public bool WillApproach(Aircraft ac) => _pilots.TryGetValue(ac, out var p) && ac.Lateral == LateralMode.Route && p.RouteRunway is not null;
 

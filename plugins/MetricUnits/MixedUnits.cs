@@ -9,7 +9,7 @@ public sealed class MixedUnits(string id, string name, IUnitSystem altitude, IUn
     private static readonly MetresKmh Metric = new();
 
     public string Id => id;
-    public string Name => name;
+    public string Name => AtcTrainer.L.T(name);
     public string AltitudeUnit => altitude.AltitudeUnit;
     public string SpeedUnit => speed.SpeedUnit;
 

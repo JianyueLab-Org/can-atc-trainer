@@ -36,8 +36,8 @@ internal sealed class SectorFileReader
         // 文件里的磁差西偏为正（真 = 磁 − 磁差），与本程序相反。
         // 依据：ZBAA 01 跑道磁向 001、按坐标算真向约 353，INFO 为 +6.3；乌鲁木齐（东偏）为 −3.1。
         if (_info.Count >= 8 && double.TryParse(_info[7], NumberStyles.Float, CultureInfo.InvariantCulture, out var v)) variation = -v;
-        else _warnings.Insert(0, "[INFO] 里没有磁差，按 0 处理。");
-        if (_skipped > 0) _warnings.Add($"另有 {_skipped} 行无法识别，已跳过。");
+        else _warnings.Insert(0, L.T("[INFO] 里没有磁差，按 0 处理。"));
+        if (_skipped > 0) _warnings.Add(L.F($"另有 {_skipped} 行无法识别，已跳过。"));
 
         return new NavDatabase
         {
@@ -48,7 +48,7 @@ internal sealed class SectorFileReader
 
     private void Warn(int line, string text)
     {
-        if (_warnings.Count < MaxWarnings) _warnings.Add($"第 {line} 行：{text}");
+        if (_warnings.Count < MaxWarnings) _warnings.Add(L.F($"第 {line} 行：{text}"));
         else _skipped++;
     }
 
@@ -93,7 +93,7 @@ internal sealed class SectorFileReader
         if (t.Length >= at + 2 && Coordinates.TryParse(t[at], t[at + 1], out var p)
             || at == 2 && t.Length >= 3 && Coordinates.TryParse(t[1], t[2], out p))
             _points.Add(new NavPoint(t[0].ToUpperInvariant(), p, kind));
-        else Warn(line, $"坐标无法识别：{string.Join(' ', t)}");
+        else Warn(line, L.F($"坐标无法识别：{string.Join(' ', t)}"));
     }
 
     private void ResolveRunways()
@@ -102,7 +102,7 @@ internal sealed class SectorFileReader
         {
             if (t.Length < 8 || !Coordinates.TryParse(t[4], t[5], out var a) || !Coordinates.TryParse(t[6], t[7], out var b))
             {
-                Warn(line, $"跑道无法识别：{string.Join(' ', t)}");
+                Warn(line, L.F($"跑道无法识别：{string.Join(' ', t)}"));
                 continue;
             }
             var airport = t.Length > 8 && t[8].Length == 4 && t[8].All(char.IsLetterOrDigit)
@@ -138,7 +138,7 @@ internal sealed class SectorFileReader
                 _lines.Add(new MapLine(layer, from, to));
                 ok = true;
             }
-            if (!ok) Warn(line, $"[{layer}] 线段无法识别：{string.Join(' ', t)}");
+            if (!ok) Warn(line, L.F($"[{layer}] 线段无法识别：{string.Join(' ', t)}"));
         }
     }
 
@@ -156,7 +156,7 @@ internal sealed class SectorFileReader
             var f = span.ToString().ToUpperInvariant().Split(':');
             if (f.Length < 4 || f[0] is not ("SID" or "STAR"))
             {
-                Warn(number, $".ese 程序无法识别：{span}");
+                Warn(number, L.F($".ese 程序无法识别：{span.ToString()}"));
                 continue;
             }
             _procedures.Add(new Procedure(f[0] == "SID" ? ProcedureKind.Sid : ProcedureKind.Star, f[1].Trim(), f[2].Trim(), f[3].Trim(),

@@ -75,7 +75,7 @@ internal sealed class PilotConnection(string callsign, SessionOptions options, L
                 Report(LinkState.Error, problem);
                 return;
             }
-            Report(LinkState.Connecting, "排队登录");
+            Report(LinkState.Connecting, L.T("排队登录"));
             var attempt = 0;
             var since = Stopwatch.StartNew();
             while (true)
@@ -98,15 +98,15 @@ internal sealed class PilotConnection(string callsign, SessionOptions options, L
                 }
                 var delays = options.Timing.ReconnectDelays;
                 var delay = delays[Math.Min(attempt++, delays.Length - 1)];
-                Report(LinkState.Reconnecting, $"{message}{delay.TotalSeconds:F0} 秒后重试。");
+                Report(LinkState.Reconnecting, L.F($"{message}{delay.TotalSeconds:F0} 秒后重试。"));
                 await Task.Delay(delay, token).ConfigureAwait(false);
             }
         }
-        catch (OperationCanceledException) { Report(LinkState.Offline, "已下线"); }
+        catch (OperationCanceledException) { Report(LinkState.Offline, L.T("已下线")); }
         catch (Exception e)
         {
             Log.Error($"connection task failed: {e.GetType().Name}: {e.Message}");
-            Report(LinkState.Error, "连接内部错误，请查看日志。");
+            Report(LinkState.Error, L.T("连接内部错误，请查看日志。"));
         }
     }
 
@@ -122,7 +122,7 @@ internal sealed class PilotConnection(string callsign, SessionOptions options, L
             LineReader reader;
             using (await gate.EnterAsync(token).ConfigureAwait(false))
             {
-                Report(LinkState.Connecting, "正在登录");
+                Report(LinkState.Connecting, L.T("正在登录"));
                 try
                 {
                     socket = await Task.Run(() => DualStack.Connect(options.Host, options.Port, options.IpPreference, Notice, token), token)
@@ -130,13 +130,13 @@ internal sealed class PilotConnection(string callsign, SessionOptions options, L
                 }
                 catch (Exception e) when (e is SocketException or IOException or TimeoutException)
                 {
-                    return Refuse(new Outcome(Failure.Lost, $"连不上 FSD 服务器：{e.Message}。"));
+                    return Refuse(new Outcome(Failure.Lost, L.F($"连不上 FSD 服务器：{e.Message}。")));
                 }
 
                 reader = new LineReader(socket);
                 // 服务器可能不发问候，等不到就直接登录
                 if (await reader.ReadAsync(options.Timing.Greeting, token).ConfigureAwait(false) is { Length: 0 })
-                    return Refuse(new Outcome(Failure.Lost, "服务器关闭了连接。"));
+                    return Refuse(new Outcome(Failure.Lost, L.T("服务器关闭了连接。")));
                 writer = WriteLoopAsync(socket, channel.Reader);
                 output.TryWrite(FsdProtocol.Ident(Callsign, options.Cid));
                 output.TryWrite(FsdProtocol.AddPilot(Callsign, options.Cid, options.Password, options.Rating, options.RealName));
@@ -147,8 +147,8 @@ internal sealed class PilotConnection(string callsign, SessionOptions options, L
                 {
                     var left = options.Timing.LoginTimeout - clock.Elapsed;
                     var line = left <= TimeSpan.Zero ? null : await reader.ReadAsync(left, token).ConfigureAwait(false);
-                    if (line is null) return Refuse(new Outcome(Failure.Lost, "登录超时，服务器没有回应。"));
-                    if (line.Length == 0) return Refuse(new Outcome(Failure.Lost, "服务器关闭了连接。"));
+                    if (line is null) return Refuse(new Outcome(Failure.Lost, L.T("登录超时，服务器没有回应。")));
+                    if (line.Length == 0) return Refuse(new Outcome(Failure.Lost, L.T("服务器关闭了连接。")));
                     var fields = line.Split(':');
                     if (fields[0].StartsWith("$ER", StringComparison.Ordinal)) return Refuse(LoginRefused(fields));
                     // 与 pilot 相同：CAPS 回答或管制员离线广播都说明已经登录
@@ -159,7 +159,7 @@ internal sealed class PilotConnection(string callsign, SessionOptions options, L
                 gate.Verified();
                 online = true;
                 _outbound = output;
-                Report(LinkState.Online, "已上线");
+                Report(LinkState.Online, L.T("已上线"));
             }
 
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -169,7 +169,7 @@ internal sealed class PilotConnection(string callsign, SessionOptions options, L
             linked.Cancel();
             await Quiet(receive).ConfigureAwait(false);
             await Quiet(send).ConfigureAwait(false);
-            return new(Failure.Lost, "与服务器的连接断开了。", true);
+            return new(Failure.Lost, L.T("与服务器的连接断开了。"), true);
         }
         finally
         {
@@ -213,18 +213,18 @@ internal sealed class PilotConnection(string callsign, SessionOptions options, L
         {
             case 1 or 12: // 走到这一步说明密码已经通过
                 gate.Verified();
-                return new(Failure.Busy, code == 1 ? "呼号还被占用，" : "服务器已满，");
+                return new(Failure.Busy, code == 1 ? L.T("呼号还被占用，") : L.T("服务器已满，"));
             case 2 or 4 or 5:
-                return new(Failure.Callsign, $"服务器不接受这个呼号（错误 {code}）。");
+                return new(Failure.Callsign, L.F($"服务器不接受这个呼号（错误 {code}）。"));
             case 6 when text.StartsWith("Too many login attempts", StringComparison.OrdinalIgnoreCase)
                         || text.StartsWith("Authentication unavailable", StringComparison.OrdinalIgnoreCase):
-                return new(Failure.Busy, "服务器登录繁忙，"); // 没有核对密码，稍后再试是安全的
+                return new(Failure.Busy, L.T("服务器登录繁忙，")); // 没有核对密码，稍后再试是安全的
             case 6 when text.StartsWith("Too many failed", StringComparison.OrdinalIgnoreCase):
-                return new(Failure.Account, "登录失败次数过多，服务器暂时拒绝登录。");
-            case 6: return new(Failure.Account, "CID 或密码错误。");
-            case 11: return new(Failure.Account, "设置里的等级高于账号等级。");
-            case 13: return new(Failure.Account, "账号已停用，或刚被监督员断开。");
-            default: return new(Failure.Account, $"服务器拒绝登录（错误 {code}）。");
+                return new(Failure.Account, L.T("登录失败次数过多，服务器暂时拒绝登录。"));
+            case 6: return new(Failure.Account, L.T("CID 或密码错误。"));
+            case 11: return new(Failure.Account, L.T("设置里的等级高于账号等级。"));
+            case 13: return new(Failure.Account, L.T("账号已停用，或刚被监督员断开。"));
+            default: return new(Failure.Account, L.F($"服务器拒绝登录（错误 {code}）。"));
         }
     }
 

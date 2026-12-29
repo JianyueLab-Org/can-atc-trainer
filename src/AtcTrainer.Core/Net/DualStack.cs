@@ -90,7 +90,7 @@ public static class DualStack
         }
 
         if (plan is { PreferredMissing: true, Preferred: { } wanted })
-            Tell($"{host} 没有可用的 {Name(wanted)} 地址（服务器或本机网络不支持），已改用 {Name(Other(wanted))} 连接。");
+            Tell(L.F($"{host} 没有可用的 {Name(wanted)} 地址（服务器或本机网络不支持），已改用 {Name(Other(wanted))} 连接。"));
 
         var clock = Stopwatch.StartNew();
         var tried = new HashSet<AddressFamily>();
@@ -130,7 +130,7 @@ public static class DualStack
             catch (OperationCanceledException) when (!token.IsCancellationRequested)
             {
                 failed.Add(family);
-                last = new TimeoutException($"{Name(family)} 连接超时");
+                last = new TimeoutException(L.F($"{Name(family)} 连接超时"));
                 Log.Info($"{host}: {Name(family)} {address} timed out after {limit.TotalSeconds:F1} s");
                 continue;
             }
@@ -145,12 +145,12 @@ public static class DualStack
 
             var wantedFamily = plan.Preferred ?? (failed.Count > 0 ? Other(family) : family);
             if (family != wantedFamily && !plan.PreferredMissing && failed.Contains(wantedFamily))
-                Tell($"{host} 的 {Name(wantedFamily)} 连不上，已回退到 {Name(family)} 连接。");
+                Tell(L.F($"{host} 的 {Name(wantedFamily)} 连不上，已回退到 {Name(family)} 连接。"));
             Log.Info($"connected to {host}:{port} over {Name(family)} ({address})");
             return socket;
         }
 
-        throw last ?? new TimeoutException("连接超时");
+        throw last ?? new TimeoutException(L.T("连接超时"));
     }
 
     /// <summary>建 socket 和连接都在这里，出错时把 socket 关掉，由调用方当作这个地址失败处理。</summary>
@@ -178,7 +178,7 @@ public static class DualStack
         try
         {
             if (!lookup.Wait(TimeSpan.FromSeconds(10), token))
-                throw new TimeoutException($"解析 {host} 超时");
+                throw new TimeoutException(L.F($"解析 {host} 超时"));
         }
         catch (AggregateException e) when (e.InnerException is not null)
         {

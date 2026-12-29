@@ -191,6 +191,60 @@ public class SimEngineTests
         Assert.Equal(FlightPhase.Rollout, ac.Phase);
     }
 
+    /// <summary>偏一点、高一点、已经穿过航向道，都应直接截获落地，不绕圈也不复飞。</summary>
+    [Theory]
+    [InlineData(14, 0.8, 0, 3000)]    // 平行偏在一侧
+    [InlineData(14, 0.5, 30, 3000)]   // 已经穿过，正在飞离
+    [InlineData(12, 0.3, 90, 3000)]   // 垂直穿过
+    [InlineData(6, -0.7, -20, 2000)]
+    [InlineData(12, 0, 0, 5500)]      // 高约 1600
+    [InlineData(8, 0.8, 0, 4000)]     // 又高又偏
+    [InlineData(5, 0, 0, 2600)]
+    public void SloppyInterceptStillLands(double distance, double offset, double angle, double altitude)
+    {
+        var course = Ils36L.HeadingTrue;
+        var (sim, ac) = Start(Plane() with
+        {
+            Position = Geo.Destination(OnFinal(distance), course + 90, offset), AltitudeFt = altitude, SpeedKt = 180, HeadingTrue = course + angle
+        });
+        var messages = new List<string>();
+        sim.PilotMessage += (_, m) => messages.Add(m);
+        Ok(sim, ac, "PH, ILS 36L");
+        double turned = 0, last = ac.HeadingTrue;
+        for (var i = 0; i < 600 && ac.Phase != FlightPhase.Rollout; i++)
+        {
+            Run(sim, 1);
+            turned += Math.Abs(Geo.TurnDelta(last, ac.HeadingTrue));
+            last = ac.HeadingTrue;
+        }
+        Assert.DoesNotContain(messages, m => m.Contains("复飞"));
+        Assert.Equal(FlightPhase.Rollout, ac.Phase);
+        Assert.InRange(turned, 0, 200);
+        Assert.InRange(Geo.AlongTrackNm(Ils36L.Threshold, course, ac.Position), 0, 0.5);
+        Assert.InRange(Math.Abs(Geo.CrossTrackNm(Ils36L.Threshold, course, ac.Position)), 0, 0.03);
+    }
+
+    [Fact]
+    public void EstimatedFixTimesMatchTheFlight()
+    {
+        var (sim, ac) = Start(Plane() with { Route = "P1 P2 P3" });
+        (sim.WindFromTrue, sim.WindKt) = (300, 40);
+        Run(sim, 90); // 等速度稳定
+        var times = sim.RouteTimes(ac);
+        Assert.Equal(3, times.Count);
+        // 转弯前就切到下一点，所以按离该点最近的时刻比
+        var fixes = ac.Route.Select(l => l.Position).ToArray();
+        var closest = fixes.Select(_ => (Nm: double.MaxValue, At: TimeSpan.Zero)).ToArray();
+        for (var second = 0; second < 2000; second++)
+        {
+            Run(sim, 1);
+            for (var i = 0; i < fixes.Length; i++)
+                if (Geo.DistanceNm(ac.Position, fixes[i]) is var nm && nm < closest[i].Nm) closest[i] = (nm, sim.Time);
+        }
+        for (var i = 0; i < fixes.Length; i++) Assert.InRange(Math.Abs((closest[i].At - times[i]).TotalSeconds), 0, 20);
+        Assert.Empty(sim.RouteTimes(ac));
+    }
+
     [Fact]
     public void CancelAndGoAroundLeaveTheGlideslope()
     {

@@ -30,7 +30,7 @@ public sealed class FeetKnots : IUnitSystem
 {
     public static readonly FeetKnots Instance = new();
     public string Id => "ft-kt";
-    public string Name => "英尺 / 节";
+    public string Name => L.T("英尺 / 节");
     public string AltitudeUnit => "FT";
     public string SpeedUnit => "KT";
     public string FormatAltitude(double feet) => ((long)Math.Round(feet / 10) * 10).ToString();
