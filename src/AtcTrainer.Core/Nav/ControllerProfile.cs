@@ -44,7 +44,7 @@ public static partial class ControllerProfile
             try { maps.AddRange(XDocument.Load(file).Descendants("Map").Select(m => (Path.GetFileNameWithoutExtension(file), m))); }
             catch (Exception e) when (e is XmlException or IOException or UnauthorizedAccessException)
             {
-                warnings.Add($"地图 {Path.GetFileName(Path.GetDirectoryName(file))}/{Path.GetFileName(file)} 读不出来。");
+                warnings.Add(L.F($"地图 {Path.GetFileName(Path.GetDirectoryName(file))}/{Path.GetFileName(file)} 读不出来。"));
             }
         }
         LatLon? CenterOf(XElement map) => Coordinate((string?)map.Attribute("Center") ?? "");
@@ -64,7 +64,7 @@ public static partial class ControllerProfile
                 if (shape.Name.LocalName == "Infill" && path.Count > 2) lines.Add(new(layer, path[^1], path[0]));
             }
         }
-        if (missing.Count > 0) warnings.Add($"地图里有 {missing.Count} 个点在导航数据里找不到：{string.Join(' ', missing.Take(8))}{(missing.Count > 8 ? " …" : "")}");
+        if (missing.Count > 0) warnings.Add(L.F($"地图里有 {missing.Count} 个点在导航数据里找不到：{string.Join(' ', missing.Take(8))}{(missing.Count > 8 ? " …" : "")}"));
         return Around(nav, center, Path.GetFileName(Path.TrimEndingDirectorySeparator(directory)).Split(' ')[0], lines, warnings, labels.ToArray());
     }
 

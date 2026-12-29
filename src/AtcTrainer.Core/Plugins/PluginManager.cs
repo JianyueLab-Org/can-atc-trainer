@@ -35,11 +35,11 @@ public sealed class PluginManager(SimEngine sim) : IDisposable
                     if (File.Exists(Path.Combine(folder, ManifestName)))
                         found.Add(ReadManifest(Path.GetFullPath(folder), found));
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Report($"无法读取插件目录：{e.Message}"); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Report(L.F($"无法读取插件目录：{e.Message}")); }
 
         Plugins = found;
         foreach (var bad in found.Where(p => p.Error is not null))
-            Report($"插件 {bad.Manifest.Name} 不可用：{bad.Error}");
+            Report(L.F($"插件 {bad.Manifest.Name} 不可用：{bad.Error}"));
         foreach (var info in found.Where(p => p.Error is null && enabledIds.Contains(p.Manifest.Id)).ToList())
             Load(info);
         Refresh();
@@ -49,14 +49,14 @@ public sealed class PluginManager(SimEngine sim) : IDisposable
     public void SetEnabled(string id, bool enabled)
     {
         var info = Plugins.FirstOrDefault(p => p.Manifest.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
-        if (info is null) { Report($"没有插件 {id}。"); return; }
+        if (info is null) { Report(L.F($"没有插件 {id}。")); return; }
         if (enabled && !info.Loaded)
         {
             // 清单可能已经改好，重新读一遍再试
             var fresh = ReadManifest(info.Directory, Plugins.Where(p => p != info));
             Replace(info, fresh);
             if (fresh.Error is null) Load(fresh);
-            else Report($"插件 {fresh.Manifest.Name} 不可用：{fresh.Error}");
+            else Report(L.F($"插件 {fresh.Manifest.Name} 不可用：{fresh.Error}"));
         }
         else if (!enabled)
         {
@@ -88,15 +88,15 @@ public sealed class PluginManager(SimEngine sim) : IDisposable
             };
             error = manifest switch
             {
-                { Id: "" } or { Entry: "" } or { Type: "" } => "plugin.json 缺少 id、entry 或 type。",
-                { ApiVersion: not ApiVersion } => $"插件接口版本是 {manifest.ApiVersion}，本程序支持 {ApiVersion}。",
-                _ when others.Any(p => p.Manifest.Id.Equals(manifest.Id, StringComparison.OrdinalIgnoreCase)) => $"插件 id {manifest.Id} 重复。",
-                _ => EntryPath(folder, manifest.Entry) is null ? "entry 不在插件目录内。" : null
+                { Id: "" } or { Entry: "" } or { Type: "" } => L.T("plugin.json 缺少 id、entry 或 type。"),
+                { ApiVersion: not ApiVersion } => L.F($"插件接口版本是 {manifest.ApiVersion}，本程序支持 {ApiVersion}。"),
+                _ when others.Any(p => p.Manifest.Id.Equals(manifest.Id, StringComparison.OrdinalIgnoreCase)) => L.F($"插件 id {manifest.Id} 重复。"),
+                _ => EntryPath(folder, manifest.Entry) is null ? L.T("entry 不在插件目录内。") : null
             };
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
         {
-            error = $"plugin.json 读不出来：{e.Message}";
+            error = L.F($"plugin.json 读不出来：{e.Message}");
         }
         return new PluginInfo(manifest, folder, false, false, error);
     }
@@ -123,7 +123,7 @@ public sealed class PluginManager(SimEngine sim) : IDisposable
             var reason = e is TargetInvocationException { InnerException: { } inner } ? inner : e;
             host.Stop();
             Replace(info, info with { Enabled = true, Loaded = false, Error = reason.Message });
-            Report($"插件 {info.Manifest.Name} 加载失败：{reason.Message}");
+            Report(L.F($"插件 {info.Manifest.Name} 加载失败：{reason.Message}"));
         }
     }
 
@@ -167,11 +167,11 @@ public sealed class PluginManager(SimEngine sim) : IDisposable
 
         public void Start(string entry)
         {
-            if (!File.Exists(entry)) throw new FileNotFoundException($"找不到 {info.Manifest.Entry}。");
+            if (!File.Exists(entry)) throw new FileNotFoundException(L.F($"找不到 {info.Manifest.Entry}。"));
             _context = new PluginLoadContext(entry);
             var type = _context.LoadFromAssemblyPath(entry).GetType(info.Manifest.Type)
-                       ?? throw new TypeLoadException($"程序集里没有类型 {info.Manifest.Type}。");
-            if (!typeof(IAtcPlugin).IsAssignableFrom(type)) throw new InvalidCastException($"{info.Manifest.Type} 没有实现 IAtcPlugin。");
+                       ?? throw new TypeLoadException(L.F($"程序集里没有类型 {info.Manifest.Type}。"));
+            if (!typeof(IAtcPlugin).IsAssignableFrom(type)) throw new InvalidCastException(L.F($"{info.Manifest.Type} 没有实现 IAtcPlugin。"));
             _plugin = (IAtcPlugin)Activator.CreateInstance(type)!;
             _plugin.Initialize(this);
             _started = true;
@@ -183,7 +183,7 @@ public sealed class PluginManager(SimEngine sim) : IDisposable
             _stopped = true;
             foreach (var command in _commands) Sim.Commands.Remove(command);
             try { _plugin?.Dispose(); }
-            catch (Exception e) { owner.Report($"插件 {Name} 停用时出错：{e.Message}"); }
+            catch (Exception e) { owner.Report(L.F($"插件 {Name} 停用时出错：{e.Message}")); }
             _commands.Clear();
             Units.Clear();
             Actions.Clear();
@@ -197,7 +197,7 @@ public sealed class PluginManager(SimEngine sim) : IDisposable
             Check();
             var guarded = new GuardedUnitSystem(units, owner.Report);
             if (guarded.Id == FeetKnots.Instance.Id || Units.Concat(owner._loaded.Values.SelectMany(h => h.Units)).Any(u => u.Id == guarded.Id))
-                throw new ArgumentException($"单位制 {guarded.Id} 已存在。");
+                throw new ArgumentException(L.F($"单位制 {guarded.Id} 已存在。"));
             Units.Add(guarded);
             Late();
         }
@@ -210,12 +210,12 @@ public sealed class PluginManager(SimEngine sim) : IDisposable
                 Execute = context =>
                 {
                     try { return command.Execute(context); }
-                    catch (Exception e) { return CommandResult.Fail($"插件 {Name} 出错：{e.Message}"); }
+                    catch (Exception e) { return CommandResult.Fail(L.F($"插件 {Name} 出错：{e.Message}")); }
                 },
                 Validate = command.Validate is not { } validate ? null : context =>
                 {
                     try { return validate(context); }
-                    catch (Exception e) { return $"插件 {Name} 出错：{e.Message}"; }
+                    catch (Exception e) { return L.F($"插件 {Name} 出错：{e.Message}"); }
                 }
             };
             Sim.Commands.Add(wrapped);
@@ -229,7 +229,7 @@ public sealed class PluginManager(SimEngine sim) : IDisposable
             Actions.Add(new AircraftAction(Name, title, aircraft =>
             {
                 try { action(aircraft); }
-                catch (Exception e) { owner.Report($"插件 {Name} 的“{title}”出错：{e.Message}"); }
+                catch (Exception e) { owner.Report(L.F($"插件 {Name} 的“{title}”出错：{e.Message}")); }
             }));
             Late();
         }
@@ -238,7 +238,7 @@ public sealed class PluginManager(SimEngine sim) : IDisposable
 
         private void Check()
         {
-            if (_stopped) throw new InvalidOperationException("插件已停用。");
+            if (_stopped) throw new InvalidOperationException(L.T("插件已停用。"));
         }
 
         /// <summary>Initialize 之后才登记的，要单独通知界面。</summary>

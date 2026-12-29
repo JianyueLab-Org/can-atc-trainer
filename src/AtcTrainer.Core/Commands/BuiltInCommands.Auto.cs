@@ -17,12 +17,12 @@ public static partial class BuiltInCommands
         add("AS", "AS", "自动减速：40 海里内按到跑道的距离减速。AS OFF 关闭；下速度指令也会关闭", Automatic, x =>
         {
             var ac = x.Aircraft!;
-            if (IsOff(x)) { ac.AutoSpeed = false; return Ok("自动减速已关闭"); }
-            if (ac.OnGround) return Fail("不在空中");
+            if (IsOff(x)) { ac.AutoSpeed = false; return Ok(L.T("自动减速已关闭")); }
+            if (ac.OnGround) return Fail(L.T("不在空中"));
             ac.AssignedIasKt = ac.AssignedMach = null;
             x.Sim.DropTriggers(ac, "spd");
             ac.AutoSpeed = true;
-            return Ok("自动减速");
+            return Ok(L.T("自动减速"));
         }, OffOnly);
         add("AAP", "AAP [跑道]", "自动进近：飞完航路后自己截获 ILS；雷达引导中则立即许可进近。取消用 XAPP", Automatic, AutoApproach, ApproachError);
         add("AUTO", "AUTO", "全自动：自动下高、自动减速，有跑道时自动进近。AUTO OFF 关闭", Automatic, x => Auto(x.Sim, x.Aircraft!, IsOff(x)), OffOnly);
@@ -30,14 +30,14 @@ public static partial class BuiltInCommands
         {
             var off = IsOff(x);
             var targets = x.Sim.Aircraft.Where(a => !a.OnGround && (off ? a.AutoSpeed || a.AutoDescendFt is not null : IsArrival(x.Sim, a))).ToList();
-            if (targets.Count == 0) return Fail(off ? "没有打开自动的航空器" : "没有进场的航空器");
+            if (targets.Count == 0) return Fail(off ? L.T("没有打开自动的航空器") : L.T("没有进场的航空器"));
             var done = targets.Count(a => Auto(x.Sim, a, off).Ok);
-            return Ok($"{done} 架{(off ? "关闭自动" : "已全自动")}");
+            return Ok(L.F($"{done} 架{(off ? L.T("关闭自动") : L.T("已全自动"))}"));
         }, OffOnly);
     }
 
     private static bool IsOff(CommandContext x) => x.Args is ["OFF"];
-    private static string? OffOnly(CommandContext x) => x.Args.Count == 0 || IsOff(x) ? null : "只能不写或写 OFF";
+    private static string? OffOnly(CommandContext x) => x.Args.Count == 0 || IsOff(x) ? null : L.T("只能不写或写 OFF");
 
     /// <summary>目的地是剧本机场；剧本没有跑道时看航路末尾有没有 ILS。</summary>
     private static bool IsArrival(SimEngine sim, Aircraft ac) => ac.Lateral != LateralMode.Pattern
@@ -56,35 +56,35 @@ public static partial class BuiltInCommands
     {
         var ac = x.Aircraft!;
         if (IsOff(x)) return StopDescent(ac);
-        if (ac.OnGround) return Fail("不在空中");
-        if (ac.GlideslopeCaptured) return Fail("已在下滑道上");
-        if (ac.Lateral == LateralMode.Pattern) return Fail("在起落航线上");
+        if (ac.OnGround) return Fail(L.T("不在空中"));
+        if (ac.GlideslopeCaptured) return Fail(L.T("已在下滑道上"));
+        if (ac.Lateral == LateralMode.Pattern) return Fail(L.T("在起落航线上"));
         var floor = x.Sim.AutoFloorFt;
         if (x.Args.Count == 1) x.Sim.Units.TryParseAltitude(x.Args[0], out floor);
-        if (floor < x.Sim.Scenario.AirportElevationFt) return Fail("低于机场标高");
-        if (x.Sim.RemainingNm(ac, x.Sim.PilotOf(ac)) is not { } distance) return Fail("不知道落地跑道或目的地，请先指定进近跑道");
+        if (floor < x.Sim.Scenario.AirportElevationFt) return Fail(L.T("低于机场标高"));
+        if (x.Sim.RemainingNm(ac, x.Sim.PilotOf(ac)) is not { } distance) return Fail(L.T("不知道落地跑道或目的地，请先指定进近跑道"));
         x.Sim.StartAutoDescent(ac, floor);
-        return Ok($"自动下高到 {Alt(x.Sim, floor)}，还有 {distance:0} 海里");
+        return Ok(L.F($"自动下高到 {Alt(x.Sim, floor)}，还有 {distance:0} 海里"));
     }
 
     /// <summary>关闭后保持当前高度，不继续往下降。</summary>
     private static CommandResult StopDescent(Aircraft ac)
     {
-        if (ac.AutoDescendFt is null) return Ok("自动下高没有打开");
+        if (ac.AutoDescendFt is null) return Ok(L.T("自动下高没有打开"));
         ac.AutoDescendFt = null;
         SimEngine.LevelOff(ac);
-        return Ok("自动下高已关闭，保持高度");
+        return Ok(L.T("自动下高已关闭，保持高度"));
     }
 
     private static CommandResult AutoApproach(CommandContext x)
     {
         var ac = x.Aircraft!;
-        if (ac.OnGround) return Fail("不在空中");
+        if (ac.OnGround) return Fail(L.T("不在空中"));
         if (ac.Lateral != LateralMode.Route || ac.RouteIndex >= ac.Route.Count) return ClearApproach(x, false);
-        if (ApproachRunway(x) is not { } runway) return Fail($"找不到跑道 {string.Join(' ', x.Args)}");
+        if (ApproachRunway(x) is not { } runway) return Fail(L.F($"找不到跑道 {string.Join(' ', x.Args)}"));
         var pilot = x.Sim.PilotOf(ac);
         (pilot.RouteRunway, pilot.RouteRunwayId, ac.AssignedRunway) = (runway, runway.Id, runway);
-        return Ok($"飞完航路后自动进近 ILS{runway.Id}");
+        return Ok(L.F($"飞完航路后自动进近 ILS{runway.Id}"));
     }
 
     private static CommandResult Auto(SimEngine sim, Aircraft ac, bool off)
@@ -94,7 +94,7 @@ public static partial class BuiltInCommands
         if (off)
         {
             ac.AutoSpeed = false;
-            return StopDescent(ac) is var r && r.Ok ? Ok("自动已关闭") : r;
+            return StopDescent(ac) is var r && r.Ok ? Ok(L.T("自动已关闭")) : r;
         }
         var descent = AutoDescent(x);
         if (!descent.Ok) return descent;
@@ -103,6 +103,6 @@ public static partial class BuiltInCommands
         ac.AutoSpeed = true;
         // 等待、盘旋和雷达引导中不擅自许可进近
         var approach = ac.Lateral == LateralMode.Route && ApproachRunway(x) is not null ? AutoApproach(x) : null;
-        return Ok($"{descent.Message}；自动减速{(approach is { Ok: true } ? "；" + approach.Message : "")}");
+        return Ok(L.F($"{descent.Message}；自动减速{(approach is { Ok: true } ? "；" + approach.Message : "")}"));
     }
 }

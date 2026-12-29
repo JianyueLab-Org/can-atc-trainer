@@ -64,7 +64,7 @@ public sealed partial class SimEngine
     internal string? CheckNested(Aircraft ac, string text)
     {
         if (Parse(text, ac) is not { } item) return Unknown(text);
-        if (item.Command.Global) return $"{item.Command.Names[0]} 不是对单架机的指令";
+        if (item.Command.Global) return L.F($"{item.Command.Names[0]} 不是对单架机的指令");
         return item.Command.Validate?.Invoke(Context(ac, item));
     }
 
@@ -78,7 +78,7 @@ public sealed partial class SimEngine
                 CountPending(ac, p);
                 var error = InUnits(t.Units, () => RunTrigger(ac, t));
                 if (!_pilots.ContainsKey(ac)) return;
-                if (error is not null) Say(ac, $"无法执行 {t.Text}：{error}");
+                if (error is not null) Say(ac, L.F($"无法执行 {t.Text}：{error}"));
             }
         }
         p.Passed.Clear();
@@ -127,7 +127,7 @@ public sealed partial class SimEngine
                 ac.AssignedAltitudeFt = Math.Max(ac.AssignedAltitudeFt, top);
             }
             if (Geo.DistanceNm(ac.Position, c.Leg.Position) < 5 && (c.DescendOnly ? ac.AltitudeFt - c.AltitudeFt : Math.Abs(ac.AltitudeFt - c.AltitudeFt)) > 300)
-                Say(ac, $"过 {c.Leg.Name} 时没能达到 {Units.FormatAltitude(c.AltitudeFt)} {Units.AltitudeUnit}");
+                Say(ac, L.F($"过 {c.Leg.Name} 时没能达到 {Units.FormatAltitude(c.AltitudeFt)} {Units.AltitudeUnit}"));
             return;
         }
         var distance = Geo.DistanceNm(ac.Position, ac.Route[ac.RouteIndex].Position);

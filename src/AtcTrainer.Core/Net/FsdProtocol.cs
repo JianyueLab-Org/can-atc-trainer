@@ -59,9 +59,9 @@ internal static class FsdProtocol
     public static string? CallsignProblem(string callsign)
     {
         if (callsign.Length is < 2 or > MaxCallsignLength)
-            return $"呼号 {callsign} 有 {callsign.Length} 个字符，服务器要求 2 到 {MaxCallsignLength} 个。";
+            return L.F($"呼号 {callsign} 有 {callsign.Length} 个字符，服务器要求 2 到 {MaxCallsignLength} 个。");
         return callsign.Any(c => !(c is >= 'A' and <= 'Z' or >= '0' and <= '9' or '_' or '-'))
-            ? $"呼号 {callsign} 只能包含字母、数字、下划线和连字符。" : null;
+            ? L.F($"呼号 {callsign} 只能包含字母、数字、下划线和连字符。") : null;
     }
 
     /// <summary>不带第 9 段 challenge，服务端就不会发起客户端质询。</summary>

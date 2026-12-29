@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-CAN 教员台：Avalonia 12.1 + .NET 10。用户用中文交流，界面文字全部中文。
+CAN 教员台：Avalonia 12.1 + .NET 10。用户用中文交流；界面源文字是中文，可切换英文。
 
 - `src/AtcTrainer.Core`：仿真、指令、剧本、扇区、插件接口、FSD、设置，不引用界面库。
 - `src/AtcTrainer`：界面。`Styles/Theme/*` 源自 can-client-ui-main（圆角改为直角，另加 `Brush.Scope.*`），颜色只写在 `Tokens.axaml`。
@@ -19,6 +19,7 @@ CAN 教员台：Avalonia 12.1 + .NET 10。用户用中文交流，界面文字�
 
 ## 结构要点
 
+- 界面文字一律写中文原文并过 `L.T("…")` / `L.F($"…")` / XAML `{views:T '…'}`，同时在 `Core/Data/en.txt` 加一行英文（制表符分隔）；指令登记、常量存原文，显示时再 `L.T`。窄按钮放不下时另加一行 `~原文` 作短文字。
 - 按钮、命令行、频率文字、插件都经 `SimEngine.Execute(aircraft, text)`；新功能先做成指令，再让按钮发指令文字。
 - `SimEngine` 单线程，只在界面线程用；`FsdLink` 的事件来自后台线程，要切回界面线程。
 - 磁差：真 = 磁 + 磁差（.sct 里西偏为正，载入时已取反）。

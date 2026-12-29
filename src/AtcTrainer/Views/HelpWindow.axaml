@@ -3,16 +3,16 @@
         xmlns:views="using:AtcTrainer.Views"
         x:Class="AtcTrainer.Views.HelpWindow"
         x:DataType="views:HelpWindow"
-        Title="指令表"
+        Title="{views:T '指令表'}"
         Icon="/Assets/app.ico" Width="660" Height="620" MinWidth="480" MinHeight="300"
         WindowDecorations="None" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         BorderBrush="{DynamicResource Brush.Border.Control}" BorderThickness="1">
   <Panel>
     <DockPanel>
-      <views:TitleBar DockPanel.Dock="Top" Title="指令表" />
-      <TextBox x:Name="Search" DockPanel.Dock="Top" Margin="12,10" PlaceholderText="搜索指令或说明" />
+      <views:TitleBar DockPanel.Dock="Top" Title="{views:T '指令表'}" />
+      <TextBox x:Name="Search" DockPanel.Dock="Top" Margin="12,10" PlaceholderText="{views:T '搜索指令或说明'}" />
       <TextBlock DockPanel.Dock="Bottom" Classes="caption" Margin="12,8" TextWrapping="Wrap"
-                 Text="多条指令用逗号分隔：FH 090, A 120。命令行可先写部分呼号：3396 S 210。↑↓ 翻历史，空格 开始/暂停，Esc 取消选中。" />
+                 Text="{views:T '多条指令用逗号分隔：FH 090, A 120。命令行可先写部分呼号：3396 S 210。↑↓ 翻历史，空格 开始/暂停，R（输入时 Ctrl+R）航路和过点时间，Esc 取消选中。'}" />
       <ScrollViewer>
         <ItemsControl x:Name="List" Margin="12,0">
           <ItemsControl.ItemTemplate>

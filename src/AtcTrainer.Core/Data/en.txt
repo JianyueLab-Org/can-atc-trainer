@@ -1,0 +1,723 @@
+米 / 公里每小时	Metres / km/h
+米 / 节	Metres / knots
+英尺 / 公里每小时	Feet / km/h
+自动	Auto
+AD [最低高度]	AD [lowest altitude]
+自动下高：机组按到跑道的距离自己选下降点，遵守程序过点高度；缺省下到机场标高 + 3000 英尺。AD OFF 关闭；下新的高度指令也会关闭	Auto descent: the crew picks its own top of descent from the distance to the runway and respects procedure crossing altitudes. Default floor is airport elevation + 3000 ft. AD OFF turns it off, as does any new altitude command
+自动减速：40 海里内按到跑道的距离减速。AS OFF 关闭；下速度指令也会关闭	Auto speed: slows down with distance to the runway within 40 NM. AS OFF turns it off, as does any speed command
+自动减速已关闭	Auto speed off
+不在空中	Not airborne
+自动减速	Auto speed on
+AAP [跑道]	AAP [runway]
+自动进近：飞完航路后自己截获 ILS；雷达引导中则立即许可进近。取消用 XAPP	Auto approach: intercepts the ILS after finishing the route; cleared for the approach at once when on vectors. Cancel with XAPP
+全自动：自动下高、自动减速，有跑道时自动进近。AUTO OFF 关闭	Full auto: auto descent and auto speed, plus auto approach if a runway is known. AUTO OFF turns it off
+所有进场航空器全自动。AUTOALL OFF 关闭	Full auto for all arrivals. AUTOALL OFF turns it off
+没有打开自动的航空器	No aircraft has auto on
+没有进场的航空器	No arrivals
+关闭自动	auto off
+已全自动	full auto on
+{0} 架{1}	{0} aircraft: {1}
+只能不写或写 OFF	Use no argument, or OFF
+已在下滑道上	Already on the glideslope
+在起落航线上	In the traffic pattern
+低于机场标高	Below airport elevation
+不知道落地跑道或目的地，请先指定进近跑道	Landing runway or destination unknown; assign an approach runway first
+自动下高到 {0}，还有 {1:0} 海里	Auto descent to {0}, {1:0} NM to go
+自动下高没有打开	Auto descent is not on
+自动下高已关闭，保持高度	Auto descent off, maintaining altitude
+找不到跑道 {0}	Runway {0} not found
+飞完航路后自动进近 ILS{0}	Will fly the ILS {0} approach after the route
+自动已关闭	Auto off
+{0}；自动减速{1}	{0}; auto speed{1}
+起落航线	Pattern
+条件	Conditions
+没有滑行道数据	no taxiway data
+没有直升机模型	no helicopter model
+请用 FP 写上航路代号，或用 DCT	file the airway with FP, or use DCT
+教员台只以机组身份连线，不能代替管制席位操作	the trainer connects as pilots only and cannot act for a controller position
+收不到管制分配的编码，请用 SQ 2101 写明，或用 RANDSQ	controller-assigned codes are not received; use SQ 2101 or RANDSQ
+选中航空器后雷达图上就有航路	press R on the scope to show the route
+向指定方向转指定度数	Turn a number of degrees in the given direction
+要写度数和 L 或 R	Give degrees and L or R
+飞过航路点后改飞指定航向，也可写 D MINNK 030	Fly a heading after passing a fix; also D MINNK 030
+{0} 不在前方航路上	{0} is not ahead on the route
+过 {0}	Passing {0}
+过 {0} 后飞航向 {1}	After {0}, fly heading {1}
+要写航路点和航向	Give a fix and a heading
+JARR ROBUC3 [跑道]	JARR ROBUC3 [runway]
+加入进场程序；要正飞往该程序上的点。不会自动下降	Join an arrival; the aircraft must be heading for a fix on it. Does not descend by itself
+要写程序名	Give a procedure name
+找不到进场程序 {0}	Arrival {0} not found
+ML3 [圈数]	ML3 [laps]
+向左转 360 度，再继续原来的飞行	Make a left 360, then resume
+MR3 [圈数]	MR3 [laps]
+向右转 360 度，再继续原来的飞行	Make a right 360, then resume
+过航路点时达到指定高度（和表速）；自动选下降时机，新的高度指令会取消它	Cross a fix at an altitude (and speed); descent is timed automatically and a new altitude command cancels it
+DVIA [最低高度]	DVIA [lowest altitude]
+按程序的过点高度下降；可写 DVIA CFIX 点 高度。程序高度来自导航数据	Descend via the procedure altitudes; also DVIA CFIX fix altitude. Altitudes come from the navigation data
+CVIA [最高高度]	CVIA [highest altitude]
+按程序的过点高度上升	Climb via the procedure altitudes
+EXP [高度]	EXP [altitude]
+加速升降；写了高度则到那里恢复正常	Expedite climb or descent; with an altitude, back to normal there
+加速升降	Expediting
+到 {0}	 to {0}
+加速升降，到 {0} 恢复正常	Expediting, back to normal at {0}
+恢复正常升降率	Resume normal climb/descent rate
+升降率恢复正常	Normal climb/descent rate
+减到五边进近速度	Slow to final approach speed
+减到进近速度 {0}	Slowing to approach speed {0}
+只加入航向道，保持高度；之后用 CAPP 许可进近	Join the localizer only and maintain altitude; clear the approach later with CAPP
+MLS [个数]	MLS [count]
+五边上做 S 弯，先向左；要已截获航向道	S-turns on final, left first; localizer must be captured
+MRS [个数]	MRS [count]
+五边上做 S 弯，先向右；要已截获航向道	S-turns on final, right first; localizer must be captured
+更改目的地机场	Change the destination airport
+目的地 {0}	Destination {0}
+要写机场代码	Give an airport code
+加入{0}，跑道 {1}	Joining {0}, runway {1}
+左三边	left downwind
+右三边	right downwind
+左四边	left base
+右四边	right base
+左二边	left crosswind
+右二边	right crosswind
+五边	final
+不在起落航线上	Not in the traffic pattern
+一边上立即转二边，要已过跑道中点	Turn crosswind now from upwind, once past midfield
+不在一边，或还没过跑道中点	Not on upwind, or not past midfield yet
+转二边	Turning crosswind
+二边上立即转三边	Turn downwind now from crosswind
+不在二边	Not on crosswind
+转三边	Turning downwind
+三边上立即转四边，要已过跑道入口	Turn base now from downwind, once past the threshold
+不在三边，或还没过跑道入口	Not on downwind, or not past the threshold yet
+转四边	Turning base
+延长当前这一边，直到下 TC / TD / TB	Extend the current leg until TC / TD / TB
+只能延长一边、二边或三边	Only upwind, crosswind or downwind can be extended
+延长当前边	Extending this leg
+短五边：提前转四边	Short approach: turn base early
+做短五边	Making short approach
+取消短五边	Cancel short approach
+正常五边	Normal final
+下一个转弯改从反方向转 270 度	Make the next turn a 270 the other way
+下一边转 270 度	270 at the next turn
+取消 270 度转弯	Cancel the 270 turn
+起落航线宽度（海里），0.5 到 20；太小时按飞机转弯能力放宽	Pattern width in NM, 0.5 to 20; widened if too tight for the aircraft
+已改航线宽度	Pattern width changed
+宽度要在 0.5 到 20 之间	Width must be between 0.5 and 20
+起飞后或下一圈飞左航线	Fly left traffic after departure or on the next lap
+起飞后或下一圈飞右航线	Fly right traffic after departure or on the next lap
+触地复飞，之后每圈都这样，直到 FS	Touch and go, every lap until FS
+连续起落	Touch and go
+SG [秒]	SG [seconds]
+落地停下再起飞；不写秒数则等 GO	Stop and go; without seconds, waits for GO
+停止再起飞	Stop and go
+秒数不对	Invalid seconds
+低空通场（离地 200 英尺），之后每圈都这样，直到 FS	Low approach (200 ft above ground), every lap until FS
+低空通场	Low approach
+落地全停	Full stop landing
+停在跑道上的飞机开始滑跑	Aircraft stopped on the runway starts its roll
+没有停在跑道上	Not stopped on a runway
+开始滑跑	Rolling
+LUAW [跑道]	LUAW [runway]
+进跑道等待；地面上也可写 PH	Line up and wait; on the ground PH also works
+找不到跑道	Runway not found
+进跑道 {0} 等待	Lining up runway {0} and waiting
+附近没有这条跑道	That runway is not nearby
+取消起飞许可，原地停住	Cancel takeoff clearance and stop
+速度太大，无法中断起飞	Too fast to reject the takeoff
+没有起飞许可	No takeoff clearance
+取消起飞，停住	Takeoff cancelled, stopping
+CTOMLT [跑道]	CTOMLT [runway]
+许可起飞并飞左起落航线	Cleared for takeoff, make left traffic
+CTOMRT [跑道]	CTOMRT [runway]
+许可起飞并飞右起落航线	Cleared for takeoff, make right traffic
+向后直推约 75 米	Push straight back about 75 m
+不在停放状态	Not parked
+推出	Pushing back
+没有滑行道数据，只能直接向后推	No taxiway data; can only push straight back
+RWY 36L [TAXI] [点…] [HS 跑道]	RWY 36L [TAXI] [points…] [HS runway]
+滑到跑道外等待，同 TAXI	Taxi to hold short of a runway, same as TAXI
+要写跑道号	Give a runway
+滑行中在指定跑道外等待	Hold short of the given runway while taxiing
+在跑道 {0} 外等待	Hold short of runway {0}
+CROSS [跑道]	CROSS [runway]
+穿越跑道	Cross a runway
+没有在跑道外等待	Not holding short of a runway
+穿越跑道 {0}	Crossing runway {0}
+只能写一条跑道	Give one runway only
+让另一架滑行的飞机先过，再继续滑行	Let another taxiing aircraft go first, then continue
+不在滑行	Not taxiing
+让 {0} 先行	Giving way to {0}
+要写一个呼号	Give one callsign
+找不到 {0}	{0} not found
+不再等待让行的飞机	Stop giving way
+继续滑行	Continuing taxi
+全部停放的飞机按同一路线滑行	Taxi all parked aircraft along the same route
+{0} 架开始滑行	{0} aircraft taxiing
+要写滑行点或跑道	Give taxi points or a runway
+没有停放的飞机	No parked aircraft
+换应答机编码并识别	Change squawk and ident
+应答机 {0}，识别	Squawk {0}, ident
+应答机 1200（VFR）	Squawk 1200 (VFR)
+应答机 1200	Squawk 1200
+全部应答机 C 模式	All transponders to mode C
+全部应答机待机	All transponders to standby
+给每架机一个随机编码	Give every aircraft a random code
+已随机分配编码	Random codes assigned
+到航路点、高度或表速时执行一条指令：1000 以上按高度，以下按表速	Run a command at a fix, altitude or speed: 1000 and above is altitude, below is IAS
+{0}时：{1}	At {0}: {1}
+要写条件和指令	Give a condition and a command
+{0} 不是前方航路点、高度或表速	{0} is not a fix ahead, an altitude or a speed
+过指定秒数后执行一条指令	Run a command after some seconds
+{0} 秒后	After {0} s
+{0} 秒后：{1}	After {0} s: {1}
+要写秒数和指令	Give seconds and a command
+列出还没执行的条件指令	List conditional commands not yet run
+过 {0}：{1}{2}	Passing {0}: {1}{2}
+没有等待中的指令	No waiting commands
+清除全部还没执行的指令	Clear all commands not yet run
+已清除 {0} 条	{0} cleared
+改飞行计划（IFR）；还没起飞的飞机同时换航路	Amend the flight plan (IFR); aircraft not yet departed also take the new route
+改飞行计划（VFR）	Amend the flight plan (VFR)
+REMARKS 文字	REMARKS text
+改飞行计划备注	Amend flight plan remarks
+备注：{0}	Remarks: {0}
+没有内容	Nothing given
+立即变到指定高度	Jump to an altitude
+立即变到指定航向	Jump to a heading
+立即变到指定表速	Jump to a speed
+速度不对	Invalid speed
+起降架次和每分钟平均	Takeoffs and landings with per-minute average
+落地 {0} 架（{1:0.00}/分），起飞 {2} 架（{3:0.00}/分）	{0} landings ({1:0.00}/min), {2} takeoffs ({3:0.00}/min)
+列出剧本里可用的进近	List approaches available in the scenario
+剧本里没有 ILS；扇区里的跑道仍可直接写跑道号	No ILS in the scenario; runways from the sector can still be used by number
+次数要在 1 到 20 之间	Count must be between 1 and 20
+要写 4 位 0-7 的编码	Give a 4-digit code using 0-7
+找不到航路点 {0}	Fix {0} not found
+低于 {0} 最低速度 {1}	Below {0} minimum speed {1}
+超过 {0} 最大速度 {1}	Above {0} maximum speed {1}
+恢复正常速度	Resuming normal speed
+速度 {0}	Speed {0}
+速度 {0}，过 {1} 后恢复正常	Speed {0}, back to normal after {1}
+要写航路点和高度	Give a fix and an altitude
+高度不对	Invalid altitude
+没有沿航路飞行	Not flying a route
+，速度 {0}	, speed {0}
+过 {0} 高度 {1}{2}	Cross {0} at {1}{2}
+速度请用 CFIX 点 高度 速度	Give the speed as CFIX fix altitude speed
+前方航路没有程序高度，请用 CFIX 逐点指定，或用 AD 自动下高	No procedure altitudes ahead; give them one by one with CFIX, or use AD
+前方航路没有要改平的程序高度，直接用 C 上升	No level-off altitudes ahead; climb directly with C
+下降	Descend
+上升	Climb
+按程序{0}：{1}	{0} via procedure: {1}
+左	left 
+右	right 
+{0}转 {1:0} 度	Turn {0}{1:0}°
+还没有建立五边	Not established on final yet
+做 {0} 个 S 弯，先向{1}	Making {0} S-turns, first {1}
+前方航路不经过 {0}，请先 DCT 到程序上的点	{0} is not on the route ahead; DCT to a fix on the procedure first
+（跑道 {0}）	 (runway {0})
+加入 {0}{1}：{2}	Joining {0}{1}: {2}
+下一圈	Next lap: 
+{0}飞{1}航线	{0}fly {1}pattern
+要在起飞过程中或起落航线上	Must be taking off or in the pattern
+起飞后飞{0}航线	After departure fly {0}pattern
+已经落地	Already landed
+要先加入起落航线或许可进近	Join the pattern or clear the approach first
+{0}，飞{1}航线	{0}, {1}pattern
+{0} 不是附近的跑道（没有滑行道数据）	{0} is not a nearby runway (no taxiway data)
+要写滑行点	Give taxi points
+找不到 {0}（没有滑行道数据，只能写扇区里的点或跑道号）	{0} not found (no taxiway data; use sector points or runways only)
+，在跑道 {0} 外等待	, hold short of runway {0}
+滑行：{0}{1}	Taxi: {0}{1}
+这是起飞跑道，请用 LUAW 或 CTO	This is the departure runway; use LUAW or CTO
+要写机型、高度、起飞机场…目的地机场	Give type, altitude, departure … destination
+已改飞行计划	Flight plan amended
+已改飞行计划，航路 {0}	Flight plan amended, route {0}
+航空公司要写三字代码，如 *CCA	Airline must be a three-letter code, e.g. *CCA
+剧本和扇区里都没有跑道	No runways in the scenario or sector
+要写 -方位 距离 高度	Give -bearing distance altitude
+五边距离要在 2 到 40 海里之间	Final distance must be between 2 and 40 NM
+没有停机位数据，请写跑道号或 -方位 距离 高度	No parking data; give a runway or -bearing distance altitude
+位置要写跑道号，或 -方位 距离 高度	Position must be a runway, or -bearing distance altitude
+多出来的参数：{0}	Unexpected arguments: {0}
+航向	HDG
+高度	ALT
+速度	SPD
+进近	APP
+应答机	Transponder
+地面	Ground
+其他	Other
+全局	Global
+飞指定磁航向，走最短方向；会取消进近许可	Fly a magnetic heading, shortest way; cancels approach clearance
+左转到磁航向	Turn left to a magnetic heading
+右转到磁航向	Turn right to a magnetic heading
+左转指定度数	Turn left by degrees
+右转指定度数	Turn right by degrees
+保持当前航向	Fly present heading
+保持航向 {0}	Heading {0}
+直飞航路点；在航路中则跳到该点，否则飞到后接剩余航路	Direct to a fix; skips ahead if it is on the route, otherwise the remaining route follows
+恢复沿航路飞行	Resume the route
+没有剩余航路	No route left
+恢复航路，飞往 {0}	Resuming route, direct {0}
+HOLD AA443 [入航航迹] [边长] L	HOLD AA443 [inbound course] [leg] L
+在航路点等待（缺省右等待）；航迹为磁航迹，边长单位海里。不写点则在当前位置等待	Hold at a fix (right turns by default); magnetic course, leg in NM. Without a fix, holds at the present position
+原地盘旋，L 左 / R 右	Orbit, L left / R right
+左盘旋	Orbiting left
+右盘旋	Orbiting right
+要写 L 或 R	Give L or R
+ILS 36L [机场]	ILS 36L [airport]
+许可 ILS 进近；截获前保持原航向或航路。已指定过跑道时可以不写	Cleared ILS approach; keeps heading or route until intercept. Runway optional if already assigned
+取消进近许可，保持当前航向（或继续航路）和高度	Cancel approach clearance, keeping heading (or route) and altitude
+GA [高度]	GA [altitude]
+复飞：保持航迹，爬升到指定高度（缺省机场标高 + 3000 英尺）	Go around: keep track and climb (default airport elevation + 3000 ft)
+复飞，上升到 {0}	Going around, climbing to {0}
+上升到高度	Climb to an altitude
+下降到高度	Descend to an altitude
+上升或下降到高度	Climb or descend to an altitude
+指定升降率（英尺 / 分），0 恢复正常；到达高度后自动取消	Set vertical rate (ft/min), 0 for normal; ends at the assigned altitude
+升降率 {0:0}	Vertical rate {0:0}
+升降率要在 100 到 6000 之间，或 0	Rate must be 0 or between 100 and 6000
+加速升降（升降率提高一半），到达高度后自动取消；再发一次取消	Expedite (rate up by half) until the assigned altitude; send again to cancel
+取消加速升降	Expedite cancelled
+S 210 [航路点]	S 210 [fix]
+指定表速，0 恢复正常；写了航路点则过点后恢复正常。五边最后 4.5 海里仍会减到进近速度	Set IAS, 0 for normal; with a fix, back to normal after it. Still slows to approach speed in the last 4.5 NM
+指定马赫数，也可写 78	Set Mach, also written 78
+马赫 {0:0.00}	Mach {0:0.00}
+马赫数要在 0.30 到 0.92 之间	Mach must be between 0.30 and 0.92
+应答机编码	Squawk code
+应答机 {0}	Squawk {0}
+应答机 C 模式	Transponder mode C
+应答机待机	Transponder standby
+应答机识别，持续 15 秒	Ident for 15 seconds
+识别	Ident
+滑行中停住；地面上也可写 HOLD	Stop taxiing; on the ground HOLD also works
+原地等待	Holding position
+继续滑行；在跑道外等待时表示穿越	Continue taxi; when holding short, cross the runway
+依次滑到各点；最后写跑道号则在该跑道外等待，HS 后写途中要停的跑道	Taxi to each point in turn; a runway at the end means hold short of it, and HS lists runways to stop at on the way
+CTO [跑道] [航向] [高度]	CTO [runway] [heading] [altitude]
+许可起飞；不在跑道上会先滑进去。三位数是离场航向，高度写 5900 或 FL120	Cleared for takeoff; taxies on first if needed. Three digits is the departure heading; write altitude as 5900 or FL120
+SAY 文字	SAY text
+让机组在频率上说一句话	Make the crew say something on frequency
+已发送：{0}	Sent: {0}
+待入场的航空器立即入场	Spawn a pending aircraft now
+已经在场	Already present
+{0} 入场	{0} spawned
+删除航空器	Delete the aircraft
+已删除 {0}	{0} deleted
+暂停仿真	Pause the simulation
+已暂停	Paused
+继续仿真	Resume the simulation
+继续运行	Running
+仿真倍率，0.25 到 16	Simulation rate, 0.25 to 16
+倍率 {0:0.##}x	Rate {0:0.##}x
+倍率要在 0.25 到 16 之间	Rate must be between 0.25 and 16
+风：来向（真）/ 风速；WIND 0 为静风	Wind: direction (true) / speed; WIND 0 for calm
+风 {0}/{1}	Wind {0}/{1}
+静风	Wind calm
+格式不对	Invalid format
+ADD CCA123 A320 AA443 9800 [航向] [航路…]	ADD CCA123 A320 AA443 9800 [heading] [route…]
+新增航空器。位置可写航路点、点/磁方位/距离，或 36L/10（五边 10 海里，高度可省）。也可用 ATCTrainer 写法：ADD I L J 36L 10	Add an aircraft. Position is a fix, fix/magnetic bearing/distance, or 36L/10 (10 NM final, altitude optional). ATCTrainer form also works: ADD I L J 36L 10
+已加入 {0}	{0} added
+不需要参数	No arguments expected
+航向要在 001 到 360 之间	Heading must be between 001 and 360
+度数要在 1 到 359 之间	Degrees must be between 1 and 359
+不在地面等待或滑行	Not holding or taxiing on the ground
+正在着陆滑跑	On landing roll
+（已取消进近）	 (approach cancelled)
+左转航向	Turn left heading
+右转航向	Turn right heading
+{0}转 {1:0} 度，航向 {2}	Turn {0}{1:0}°, heading {2}
+要写一个航路点	Give one fix
+直飞 {0}	Direct {0}
+当前位置	present position
+，入航 {0}	, inbound {0}
+，边长 {0:0.#} 海里	, {0:0.#} NM legs
+在 {0} {1}等待{2}{3}	Hold at {0}, {1}turns{2}{3}
+只要跑道号和机场	Runway and airport only
+还没有指定过跑道，要写跑道号	No runway assigned yet; give one
+加入 {0} 航向道，保持高度	Join runway {0} localizer, maintain altitude
+许可 ILS{0} 进近	Cleared ILS {0} approach
+没有进近许可	No approach clearance
+取消进近	Approach cancelled
+已在下滑道上，先取消进近（XAPP）或复飞（GA）	Already on the glideslope; cancel the approach (XAPP) or go around (GA) first
+{0} 低于当前高度，下降用 D	{0} is below present altitude; use D to descend
+{0} 高于当前高度，上升用 C	{0} is above present altitude; use C to climb
+保持	Maintain
+上升到	Climb to
+下降到	Descend to
+跑道、航向或高度不对	Invalid runway, heading or altitude
+附近没有跑道，请写明跑道号	No runway nearby; give a runway
+，离场航向 {0}	, departure heading {0}
+跑道 {0} 可以起飞{1}，上升到 {2}	Runway {0} cleared for takeoff{1}, climb to {2}
+至少要写呼号、机型和位置	At least callsign, type and position are needed
+呼号 {0} 不对	Invalid callsign {0}
+呼号 {0} 已存在	Callsign {0} already exists
+方位或距离不对	Invalid bearing or distance
+位置格式不对	Invalid position
+指令 {0} 已存在。	Command {0} already exists.
+地图 {0}/{1} 读不出来。	Cannot read map {0}/{1}.
+地图里有 {0} 个点在导航数据里找不到：{1}{2}	{0} map points are missing from the navigation data: {1}{2}
+[INFO] 里没有磁差，按 0 处理。	No magnetic variation in [INFO]; using 0.
+另有 {0} 行无法识别，已跳过。	{0} more lines not recognised and skipped.
+第 {0} 行：{1}	Line {0}: {1}
+坐标无法识别：{0}	Bad coordinates: {0}
+跑道无法识别：{0}	Bad runway: {0}
+[{0}] 线段无法识别：{1}	[{0}] bad line segment: {1}
+.ese 程序无法识别：{0}	Bad .ese procedure: {0}
+{0} 没有可用的 {1} 地址（服务器或本机网络不支持），已改用 {2} 连接。	{0} has no usable {1} address (server or local network); using {2} instead.
+{0} 连接超时	{0} connection timed out
+{0} 的 {1} 连不上，已回退到 {2} 连接。	{0} unreachable over {1}; fell back to {2}.
+连接超时	Connection timed out
+解析 {0} 超时	Resolving {0} timed out
+请先填写 CID 和密码。	Enter your CID and password first.
+取不到服务器列表，已改用默认服务器。	Could not get the server list; using the default server.
+所选服务器不在公共列表里，已改用默认服务器。	The chosen server is not on the public list; using the default server.
+联网已停止：{0}	Network stopped: {0}
+呼号 {0} 有 {1} 个字符，服务器要求 2 到 {2} 个。	Callsign {0} has {1} characters; the server allows 2 to {2}.
+呼号 {0} 只能包含字母、数字、下划线和连字符。	Callsign {0} may only contain letters, digits, underscores and hyphens.
+排队登录	Waiting to log in
+{0}{1:F0} 秒后重试。	{0} Retrying in {1:F0} s.
+已下线	Offline
+连接内部错误，请查看日志。	Internal connection error; see the log.
+正在登录	Logging in
+连不上 FSD 服务器：{0}。	Cannot reach the FSD server: {0}.
+服务器关闭了连接。	The server closed the connection.
+登录超时，服务器没有回应。	Login timed out; no answer from the server.
+已上线	Online
+与服务器的连接断开了。	Connection to the server was lost.
+呼号还被占用，	Callsign still in use.
+服务器已满，	Server full.
+服务器不接受这个呼号（错误 {0}）。	The server rejected this callsign (error {0}).
+服务器登录繁忙，	Server login busy.
+登录失败次数过多，服务器暂时拒绝登录。	Too many failed logins; the server is refusing logins for now.
+CID 或密码错误。	Wrong CID or password.
+设置里的等级高于账号等级。	The rating in settings is higher than your account's.
+账号已停用，或刚被监督员断开。	Account suspended, or just disconnected by a supervisor.
+服务器拒绝登录（错误 {0}）。	The server refused the login (error {0}).
+单位制 {0} 出错：{1}	Unit system {0} failed: {1}
+无法读取插件目录：{0}	Cannot read the plugin folder: {0}
+插件 {0} 不可用：{1}	Plugin {0} unavailable: {1}
+没有插件 {0}。	No plugin {0}.
+plugin.json 缺少 id、entry 或 type。	plugin.json lacks id, entry or type.
+插件接口版本是 {0}，本程序支持 {1}。	Plugin API version is {0}; this program supports {1}.
+插件 id {0} 重复。	Duplicate plugin id {0}.
+entry 不在插件目录内。	entry is outside the plugin folder.
+plugin.json 读不出来：{0}	Cannot read plugin.json: {0}
+插件 {0} 加载失败：{1}	Plugin {0} failed to load: {1}
+找不到 {0}。	{0} not found.
+程序集里没有类型 {0}。	Type {0} is not in the assembly.
+{0} 没有实现 IAtcPlugin。	{0} does not implement IAtcPlugin.
+插件 {0} 停用时出错：{1}	Plugin {0} failed while stopping: {1}
+单位制 {0} 已存在。	Unit system {0} already exists.
+插件 {0} 出错：{1}	Plugin {0} failed: {1}
+插件 {0} 的“{1}”出错：{2}	"{1}" of plugin {0} failed: {2}
+插件已停用。	Plugin stopped.
+这不是 EuroScope 剧本：没有找到任何剧本内容（航空器、ILS、AIRPORT_ALT 等）。	Not a EuroScope scenario: no scenario content found (aircraft, ILS, AIRPORT_ALT, etc.).
+剧本里没有航空器。	No aircraft in the scenario.
+呼号 {0} 重复出现（第 {1} 行）。	Callsign {0} appears more than once (lines {1}).
+不属于任何航空器，已跳过：{0}	Belongs to no aircraft, skipped: {0}
+不认识的内容，原样保留：{0}	Not recognised, kept as is: {0}
+格式不对，已跳过：{0}	Bad format, skipped: {0}
+航空器位置无法识别，整架跳过：{0}	Bad aircraft position, aircraft skipped: {0}
+找不到航空器 {0}，已跳过：{1}	Aircraft {0} not found, skipped: {1}
+带航路点的 REQALT 不支持，原样保留：{0}	REQALT with a fix is not supported, kept as is: {0}
+设置文件读不出来，已使用默认设置。	Cannot read the settings file; using defaults.
+这台电脑上没有保存的密码，请重新输入。	No saved password on this computer; please enter it again.
+系统凭据库不可用，请重新输入密码。	System credential store unavailable; please enter the password again.
+系统凭据库不可用，密码没有保存。	System credential store unavailable; password not saved.
+无法从系统凭据库删除已保存的密码，请手动删除。	Cannot delete the saved password from the credential store; please delete it by hand.
+设置文件写不进去，这次的修改没有保存。	Cannot write the settings file; changes were not saved.
+无法加密密码。	Cannot encrypt the password.
+当前平台尚未启用系统凭据保存。	Credential storage is not enabled on this platform.
+无法确定本机标识，不能保存密码。	Cannot identify this machine; password cannot be saved.
+无法读取 Windows 凭据管理器。	Cannot read Windows Credential Manager.
+无法保存 Windows 凭据。	Cannot save the Windows credential.
+无法删除 Windows 凭据。	Cannot delete the Windows credential.
+无法读取系统钥匙串。	Cannot read the system keychain.
+无法清除系统钥匙串。	Cannot clear the system keychain.
+无法访问系统钥匙串。	Cannot access the system keychain.
+系统钥匙串拒绝保存密码。	The system keychain refused to save the password.
+系统钥匙串中的同名条目未能全部清除。	Not all matching keychain entries could be cleared.
+无法启动系统凭据库。	Cannot start the system credential store.
+未找到 secret-tool，无法使用系统凭据库。	secret-tool not found; the system credential store is unavailable.
+系统凭据库访问超时。	System credential store timed out.
+系统凭据库不可用。	System credential store unavailable.
+加入{0}{1} {2}	Joining {0}{1} {2}
+（延长）	 (extended)
+一边	upwind
+二边	crosswind
+三边	downwind
+四边	base
+ · 连续起落	 · touch and go
+ · 停止再起飞	 · stop and go
+ · 低空通场	 · low approach
+低空通场，跑道 {0}	Low approach, runway {0}
+触地复飞，跑道 {0}	Touch and go, runway {0}
+已着陆，跑道 {0}	Landed, runway {0}
+航路飞完，保持航向 {0}，请指示	Route complete, maintaining heading {0}, request instructions
+已截获 ILS{0} 航向道	ILS {0} localizer captured
+没有对正跑道，复飞	Not aligned with the runway, going around
+已飞越跑道入口，没有进近许可，请指示	Past the threshold without approach clearance, request instructions
+已截获 ILS{0} 下滑道	ILS {0} glideslope captured
+未能建立下滑道，复飞	Unable to capture the glideslope, going around
+高于下滑道 {0} {1}	{0} {1} above the glideslope
+推出完成，等待滑行	Pushback complete, ready to taxi
+已进跑道 {0}，等待起飞许可	Lined up runway {0}, waiting for takeoff clearance
+已滑到指定位置，等待指令	In position, waiting for instructions
+离地	Airborne
+已停在跑道 {0} 上	Stopped on runway {0}
+正在脱离跑道 {0}	Vacating runway {0}
+{0}后入场	Spawns in {0}
+停放	Parked
+跑道 {0} 外等待	Holding short {0}
+进跑道 {0}	Lining up {0}
+跑道 {0} 上等待	Lined up {0}
+滑行中停住	Taxi stopped
+滑向跑道 {0}	Taxiing to {0}
+滑行	Taxiing
+等待指令	Awaiting instructions
+起飞滑跑 {0}	Takeoff roll {0}
+停在跑道上	Stopped on runway
+脱离跑道	Vacating
+着陆滑跑	Landing roll
+{0} 分 {1:00} 秒	{0} min {1:00} s
+{0} 秒	{0} s
+{0}转 360	{0}360
+五边 {0}{1}	Final {0}{1}
+航向 {0}	Heading {0}
+前往等待点	To hold at
+左等待	Holding left
+右等待	Holding right
+ILS{0} 下滑道	ILS {0} glideslope
+ILS{0} 航向道	ILS {0} localizer
+切入 ILS{0}	Intercepting ILS {0}
+飞往 {0}	To {0}
+航路点找不到，保持航向	Route fixes not found, on heading
+航路飞完，保持航向	Route complete, on heading
+{0} 不是对单架机的指令	{0} is not a command for a single aircraft
+无法执行 {0}：{1}	Unable {0}: {1}
+过 {0} 时没能达到 {1} {2}	Unable to make {1} {2} at {0}
+{0}：呼号重复，只保留第一架。	{0}: duplicate callsign, only the first is kept.
+{0}：找不到航路点 {1}。	{0}: fixes not found: {1}.
+{0}：找不到跑道 {1}，不能自动进近。	{0}: runway {1} not found, no auto approach.
+呼号 {0} 已存在。	Callsign {0} already exists.
+{0} 需要先选择航空器。	{0} needs an aircraft selected.
+{0} 已不在场。	{0} is no longer present.
+{0}：{1}（用法：{2}）	{0}: {1} (usage: {2})
+没有输入指令。	No command given.
+{0}（约 {1:0} 秒后执行）	{0} (in about {1:0} s)
+{0} 不支持：{1}	{0} not supported: {1}
+未知指令：{0}	Unknown command: {0}
+英尺 / 节	Feet / knots
+直飞 {0}  {1:0.0} NM	Direct {0}  {1:0.0} NM
+{0} 后入场	Spawns in {0}
+{0} · 待执行 {1}	{0} · {1} pending
+未打开剧本	No scenario
+未加载扇区	No sector
+离线	Offline
+入场	Spawned
+离场	Left
+仿真出错，已暂停：{0}	Simulation error, paused: {0}
+在场 {0} · 待入场 {1}	Active {0} · Pending {1}
+在线 {0}/{1}	Online {0}/{1}
+没有导航数据，飞机不能沿航路飞。请在“设置 → 仿真”指定管制客户端目录，或打开 .sct 扇区	No navigation data, so aircraft cannot fly routes. Set the controller client folder in Settings → Simulation, or open a .sct sector
+{0} 个航路点找不到，飞机会跳过、直飞下一点：{1}{2}	{0} fixes not found; aircraft skip them and fly to the next: {1}{2}
+（{0} 条指令待执行）	 ({0} commands pending)
+航路	Route
+等待	Hold
+盘旋	Orbit
+航线	Pattern
+平飞	Level
+ 待机	 STBY
+ 识别	 IDENT
+指令出错：{0}	Command error: {0}
+没有可等待的点，请先输入航路点。	No fix to hold at; enter one first.
+没有可选的跑道，请用命令行写明跑道号。	No runway to choose; give one on the command line.
+未选中航空器	No aircraft selected
+{0} · 输入指令，或先写呼号：3396 FH 090　F1 查看全部指令	{0} · Type a command, or a callsign first: 3396 FH 090   F1 lists all commands
+{0} · 没有以 {1} 开头的指令	{0} · No command starts with {1}
+配置包需要管制客户端的 NavData，请在“设置 → 仿真”指定管制客户端目录。	Profiles need the controller client's NavData; set its folder in Settings → Simulation.
+已加载扇区 {0}：{1} 个点，{2} 个跑道方向，{3} 个程序	Sector {0} loaded: {1} points, {2} runway ends, {3} procedures
+打不开扇区文件：{0}	Cannot open the sector file: {0}
+{0} 里没有航空器，没有载入。	No aircraft in {0}; not loaded.
+已打开剧本 {0}：{1} 架，按空格开始	Scenario {0} opened: {1} aircraft, press Space to start
+打不开剧本：{0}	Cannot open the scenario: {0}
+当前局面已存为 {0}	Current situation saved as {0}
+保存失败：{0}	Save failed: {0}
+没有找到管制客户端的导航数据；可在“设置 → 仿真”指定目录，或打开 .sct 扇区。	Controller client navigation data not found; set its folder in Settings → Simulation, or open a .sct sector.
+已读取管制客户端导航数据 AIRAC {0}	Controller client navigation data loaded, AIRAC {0}
+读不了管制客户端导航数据：{0}	Cannot read controller client navigation data: {0}
+导航数据加载失败：{0}	Loading navigation data failed: {0}
+没有别的单位可换。请在“设置 → 插件”启用“公制单位”。	No other unit available. Enable "Metric units" in Settings → Plugins.
+已全部下线	All offline
+连接失败：{0}	Connection failed: {0}
+另有 {0} 条警告	{0} more warnings
+加载失败：{0}	Failed to load: {0}
+当前服务器	Current server
+正在读取服务器列表…	Reading the server list…
+读取失败，沿用当前服务器	Failed; keeping the current server
+自定义	Custom
+{0} 个服务器	{0} servers
+指令频率格式应为 118.000 到 136.990，如 120.600	Command frequency must be 118.000 to 136.990, e.g. 120.600
+服务器地址不能为空	Server address cannot be empty
+管制客户端目录里没有 Files\NavData	No Files\NavData in the controller client folder
+打开剧本	Open scenario
+EuroScope 剧本	EuroScope scenario
+打开扇区文件	Open sector file
+EuroScope 扇区	EuroScope sector
+选择情报区配置包（里面有 Profile.xml）	Choose a FIR profile (contains Profile.xml)
+这个目录不是配置包：没有 Profile.xml 或 Maps。	Not a profile folder: no Profile.xml or Maps.
+另存当前局面	Save current situation as
+选择 can-controller-client 目录	Choose the can-controller-client folder
+CAN 教员台	CAN ATC Trainer
+指令表	Commands
+搜索指令或说明	Search commands or descriptions
+多条指令用逗号分隔：FH 090, A 120。命令行可先写部分呼号：3396 S 210。↑↓ 翻历史，空格 开始/暂停，R（输入时 Ctrl+R）航路和过点时间，Esc 取消选中。	Separate commands with commas: FH 090, A 120. A partial callsign may come first: 3396 S 210. ↑↓ history, Space start/pause, R (Ctrl+R while typing) route and fix times, Esc deselect.
+剧本	Scenario
+打开 EuroScope 剧本 (Ctrl+O)	Open a EuroScope scenario (Ctrl+O)
+扇区	Sector
+底图和航路点。不选时按剧本机场自动用管制客户端的配置包	Map and fixes. By default the controller client profile for the scenario airport is used
+自动（按剧本机场）	Automatic (by scenario airport)
+打开管制客户端配置包…	Open controller client profile…
+打开 .sct 扇区文件…	Open .sct sector file…
+另存局面	Save as
+把当前局面存成剧本 (Ctrl+S)	Save the current situation as a scenario (Ctrl+S)
+空格	Space
+开始	Start
+暂停	Pause
+不是实时速度	Not real time
+连接	Connect
+断开	Disconnect
+切换高度单位：英尺 / 米	Switch altitude unit: feet / metres
+切换速度单位：节 / 公里每小时	Switch speed unit: knots / km/h
+单位制	Units
+切换到英文	切换到中文
+设置	Settings
+最小化	Minimise
+关闭	Close
+全部自动	Auto all
+所有进场航空器自动下高、减速、进近；再按一次关闭	Auto descent, speed and approach for all arrivals; press again to turn off
+边界	Borders
+地理	Geo
+航路点	Fixes
+尾迹	Trails
+手动标牌	Manual tags
+打开后拖动标牌摆放位置，不再自动避让；引导线从航空器符号拖出	Drag tags to place them, with no automatic avoidance; draw vectors from the aircraft symbol
+全部入画	Fit all
+知道了	Dismiss
+打开一个剧本开始训练	Open a scenario to start training
+支持 EuroScope sweatbox 剧本（.txt）。航路点和底图取自管制客户端，也可以打开 .sct 扇区。	Supports EuroScope sweatbox scenarios (.txt). Fixes and maps come from the controller client, or open a .sct sector.
+打开 .sct 扇区	Open .sct sector
+打开演示剧本	Open demo scenario
+在列表或雷达图上选一架航空器。\n从航空器拖出引导线可直接下达航向或直飞。	Select an aircraft in the list or on the scope.\nDrag a line from an aircraft to give a heading or direct.
+立即入场	Spawn now
+回车按最短方向转 (Alt+1)	Enter turns the shortest way (Alt+1)
+左转	Left
+右转	Right
+高度 ↵	Altitude ↵
+切换单位	Switch unit
+低一档	One level down
+高一档	One level up
+加速	EXPED
+加速升降，再按取消	Expedite; press again to cancel
+表速 ↵	IAS ↵
+取消速度限制	Cancel speed restriction
+下高	DES
+机组自己选下降点，遵守程序过点高度	The crew picks its own top of descent and respects procedure altitudes
+减速	SPD
+按到跑道的距离减速	Slow down with distance to the runway
+飞完航路后自己截获 ILS，跑道用下面选的	Intercepts the ILS after the route; uses the runway chosen below
+全部	All
+自动下高、减速、进近一起开	Auto descent, speed and approach together
+直飞	Direct
+航路点 ↵	Fix ↵
+恢复航路	Resume
+在上面输入的点等待；没输入则用航路下一点	Hold at the fix entered above, or at the next route fix
+取消	Cancel
+复飞	GA
+起落	PAT
+加入左三边，跑道用上面选的	Join left downwind, runway chosen above
+加入右三边，跑道用上面选的	Join right downwind, runway chosen above
+直接加入五边，跑道用上面选的	Join final directly, runway chosen above
+延长	Extend
+延长当前这一边，TC / TD / TB 转下一边	Extend this leg; TC / TD / TB turns to the next
+连续	T&G
+触地复飞	Touch and go
+停起	S&G
+落地停下，等 GO 再起飞	Stop after landing, GO to take off again
+通场	Low
+全停	Stop
+向后直推	Push straight back
+停住	Stop
+进跑道	Line up
+进跑道等待	Line up and wait
+起飞	Takeoff
+许可起飞	Cleared for takeoff
+取消起飞	Cancel T/O
+取消起飞许可，停住	Cancel takeoff clearance and stop
+左航线	L traffic
+起飞后飞左起落航线	Left traffic after departure
+右航线	R traffic
+起飞后飞右起落航线	Right traffic after departure
+滑跑	Roll
+停在跑道上的飞机再起飞	Aircraft stopped on the runway takes off again
+应答	XPDR
+码 ↵	Code ↵
+C 模式	Mode C
+待机	STBY
+确定	OK
+网络	Network
+密码	Password
+记住密码（仅存本机系统凭据库，换电脑或拷贝配置后失效）	Remember password (kept in this computer's credential store only)
+您的全名	Your full name
+登录等级	Login rating
+FSD 服务器	FSD server
+地址	Address
+调试模式：可填写自定义服务器。	Debug mode: custom servers allowed.
+刷新列表	Refresh list
+IP 版本	IP version
+自动（一种连不上就换另一种）	Automatic (falls back to the other)
+优先 IPv4	Prefer IPv4
+优先 IPv6	Prefer IPv6
+仿真	Simulation
+单位	Units
+默认只有英尺 / 节，其他单位由插件提供。	Only feet / knots are built in; plugins add other units.
+管制客户端目录	Controller client folder
+自动查找	Find automatically
+浏览	Browse
+航路点、航路、进离场程序和底图从 can-controller-client 读取。	Fixes, airways, procedures and maps are read from can-controller-client.
+机组反应延迟（按剧本 DELAY 随机延后执行）	Crew reaction delay (random, from the scenario's DELAY)
+文字指令频率	Text command frequency
+联网后，在这个频率上发“呼号 指令”（如 CCA3396 FH 090）即可控制机组，机组也在这里复诵。私聊某架机发指令也可以。留空则不接受任何文字指令。	When connected, send "callsign command" (e.g. CCA3396 FH 090) on this frequency to control crews; they read back here too. Private messages to an aircraft also work. Leave empty to accept no text commands.
+插件	Plugins
+插件是会在本机运行的程序，只启用信得过的来源。	Plugins are programs that run on this computer; enable only sources you trust.
+打开插件目录	Open plugin folder
+插件目录里还没有插件。	No plugins in the folder yet.
+加入左三边	Join left downwind
+加入右三边	Join right downwind
+加入左四边	Join left base
+加入右四边	Join right base
+加入左二边	Join left crosswind
+加入右二边	Join right crosswind
+加入五边	Join final
+输入航向	Heading
+输入高度	Altitude
+最短	Short
+许可进近	Clear approach
+EN	中文
+公制单位	Metric units
+高度可选米或英尺，速度可选公里每小时或节，各自切换；米制高度按中国 RVSM 高度层换算	Altitude in metres or feet and speed in km/h or knots, switched separately; metric levels follow the Chinese RVSM table
+~保持	Hold
+~左三边	L DW
+~右三边	R DW
+~五边	Final
+~左等待	Hold L
+~右等待	Hold R
+~左盘旋	Orbit L
+~右盘旋	Orbit R
+~航路	Airways
+~删除航空器	Delete aircraft
+~恢复航路	Resume
+~许可进近	Clear APP

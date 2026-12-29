@@ -14,8 +14,11 @@ namespace AtcTrainer.Controls;
 [Flags]
 public enum ScopeLayers { None = 0, Boundary = 1, Airway = 2, Geo = 4, Fix = 8, Centerline = 16, Trail = 32 }
 
+/// <summary>标牌上可以点的项。</summary>
+public enum LabelField { Altitude, Heading }
+
 /// <summary>
-/// 教员雷达图。左键点选；从选中的航空器拖出引导线，松手下达航向（落在航路点上则直飞）；
+/// 教员雷达图。左键点选；从选中的航空器拖出引导线，松手下达航向（落在航路点上则直飞）；手动标牌时拖标牌是移动标牌。
 /// 拖动空白处平移，滚轮以指针为中心缩放。底图画进位图缓存，只在视图变化时重画，航迹每帧画。
 /// </summary>
 public sealed class RadarScope : Control
@@ -29,11 +32,13 @@ public sealed class RadarScope : Control
     private RenderTargetBitmap? _map;
     private bool _mapDirty = true;
 
-    private enum Drag { None, Pan, Vector }
+    private enum Drag { None, Pan, Vector, Label }
     private Drag _drag;
     private Point _pressed, _pointer;
     private LatLon _centerAtPress;
     private Aircraft? _hit;
+    private bool _hitLabel;
+    private Point _labelAtPress;
 
     private readonly Dictionary<Aircraft, List<LatLon>> _trails = [];
     private TimeSpan _lastTrail;
@@ -42,6 +47,14 @@ public sealed class RadarScope : Control
     /// <summary>每架机上次看到的指令高度，以及正在高光的（与管制客户端的 CFLHighlight 一致）。</summary>
     private readonly Dictionary<Aircraft, double> _levels = [];
     private readonly HashSet<Aircraft> _highlighted = [];
+
+    /// <summary>标牌左上角相对符号的位置（像素）。自动避让时每帧更新，手动时只由拖动改变。</summary>
+    private readonly Dictionary<Aircraft, Point> _labelOffsets = [];
+    /// <summary>按 R 打开航路和过点时间的航空器。</summary>
+    private readonly HashSet<Aircraft> _routes = [];
+
+    /// <summary>手动摆标牌：不再自动避让。打开时标牌停在当时的位置，新出现的先自动找一次空位。</summary>
+    public bool ManualLabels { get; set { field = value; InvalidateVisual(); } }
 
     /// <summary>正在拖动的键；None 表示没有。</summary>
     private MouseButton _button;
@@ -53,6 +66,32 @@ public sealed class RadarScope : Control
     public event Action<Aircraft?>? AircraftPicked;
     /// <summary>用户在图上下达的指令，如 “FH 090”“DCT AA443”。</summary>
     public event Action<Aircraft, string>? CommandDrawn;
+    /// <summary>点了标牌上的指令高度或航向；最后一个参数是该项的位置。</summary>
+    public event Action<Aircraft, LabelField, Rect>? LabelFieldPicked;
+
+    private readonly List<(Rect Box, Aircraft Aircraft, LabelField Field)> _fields = [];
+    /// <summary>指针下的标牌项，画下划线。</summary>
+    private (Aircraft Aircraft, LabelField Field)? _hover;
+    private static readonly Cursor Hand = new(StandardCursorType.Hand);
+
+    private (Rect Box, Aircraft Aircraft, LabelField Field)? FieldAt(Point at)
+    {
+        // 与 HitTest 一致：符号压在标牌上时算点符号
+        if (HitTest(at, out var label) is not { } a || !label) return null;
+        foreach (var f in _fields) if (f.Aircraft == a && f.Box.Contains(at)) return f;
+        return null;
+    }
+
+    private void Hover(Point? at)
+    {
+        (Aircraft, LabelField)? now = at is { } p && FieldAt(p) is { } f ? (f.Aircraft, f.Field) : null;
+        if (now == _hover) return;
+        _hover = now;
+        Cursor = now is null ? null : Hand;
+        InvalidateVisual();
+    }
+
+    protected override void OnPointerExited(PointerEventArgs e) { base.OnPointerExited(e); Hover(null); }
 
     public RadarScope()
     {
@@ -85,6 +124,16 @@ public sealed class RadarScope : Control
             _levels[a] = a.AssignedAltitudeFt;
         }
         foreach (var gone in _levels.Keys.Except(_sim.Aircraft).ToList()) { _levels.Remove(gone); _highlighted.Remove(gone); _pinned.Remove(gone); }
+        foreach (var gone in _labelOffsets.Keys.Except(_sim.Aircraft).ToList()) _labelOffsets.Remove(gone);
+        _routes.IntersectWith(_sim.Aircraft);
+    }
+
+    /// <summary>开关航路和过点时间：指针下的航空器优先，否则是选中的。</summary>
+    public void ToggleRoute()
+    {
+        if ((IsPointerOver ? HitTest(_pointer, out _) : null) is not { } a && (a = Selected) is null) return;
+        if (!_routes.Remove(a)) _routes.Add(a);
+        InvalidateVisual();
     }
 
     /// <summary>手动点亮的，改平后不自动熄灭。</summary>
@@ -184,7 +233,8 @@ public sealed class RadarScope : Control
         if (_mapDirty || _map is null) RenderMap();
         context.DrawImage(_map!, new Rect(_map!.Size), area);
         if (_sim is null) return;
-        DrawSelectedRoute(context);
+        if (Selected is { } s && !_routes.Contains(s)) DrawRoute(context, s, false);
+        foreach (var shown in _routes) DrawRoute(context, shown, true);
         DrawAircraft(context);
         if (_drag == Drag.Vector && Selected is { } a) DrawVector(context, a);
         DrawScaleBar(context);
@@ -271,10 +321,12 @@ public sealed class RadarScope : Control
 
     // —— 航迹 ——
 
-    private void DrawSelectedRoute(DrawingContext dc)
+    private void DrawRoute(DrawingContext dc, Aircraft a, bool withTimes)
     {
-        if (Selected is not { } a || a.Phase == FlightPhase.Pending && a.Route.Count == 0) return;
-        var pen = Pen("Brush.Scope.Selected", 1, a.Lateral != LateralMode.Route);
+        if (a.RouteIndex >= a.Route.Count) return;
+        var brush = a == Selected ? "Brush.Scope.Selected" : "Brush.Scope.Track";
+        var pen = Pen(brush, 1, a.Lateral != LateralMode.Route);
+        var times = withTimes ? _sim!.RouteTimes(a) : [];
         var from = Project(a.Position);
         for (var i = a.RouteIndex; i < a.Route.Count; i++)
         {
@@ -282,18 +334,25 @@ public sealed class RadarScope : Control
             using (dc.PushOpacity(0.55))
             {
                 dc.DrawLine(pen, from, to);
-                DrawFix(dc, to, Pen("Brush.Scope.Selected"), NavKind.Fix);
+                DrawFix(dc, to, Pen(brush), NavKind.Fix);
             }
-            dc.DrawText(Text(a.Route[i].Name, "Brush.Scope.Selected", 10), to + new Point(6, 4));
+            var n = i - a.RouteIndex;
+            var label = n < times.Count ? $"{a.Route[i].Name}\n{Clock(times[n])} (+{Remaining(times[n] - _sim!.Time)})" : a.Route[i].Name;
+            dc.DrawText(Text(label, brush, 10), to + new Point(6, 4));
             from = to;
         }
     }
+
+    /// <summary>与工具栏的仿真时钟同一格式。</summary>
+    private static string Clock(TimeSpan t) => $"{(int)t.TotalHours:00}:{t.Minutes:00}:{t.Seconds:00}";
+    private static string Remaining(TimeSpan t) => $"{(int)t.TotalMinutes}:{t.Seconds:00}";
 
     private static readonly Point[] LabelOffsets = [new(14, -40), new(14, 10), new(-92, -40), new(-92, 10), new(28, -62), new(-106, 30)];
 
     private void DrawAircraft(DrawingContext dc)
     {
         _hitBoxes.Clear();
+        _fields.Clear();
         var units = _sim!.Units;
         var visible = _sim.Aircraft.Where(a => a.Phase != FlightPhase.Pending || a == Selected).OrderByDescending(a => a == Selected).ToList();
         var symbols = visible.Select(a => { var p = Project(a.Position); return new Rect(p.X - 6, p.Y - 6, 12, 12); }).ToList();
@@ -319,25 +378,47 @@ public sealed class RadarScope : Control
             if (a.OnGround && !selected && _scale < 60) continue;
 
             var trend = a.VerticalSpeedFpm > 150 ? "↑" : a.VerticalSpeedFpm < -150 ? "↓" : " ";
-            var text = Text($"{a.Callsign}\n{units.FormatAltitudeTag(a.AltitudeFt)}{trend}{units.FormatAltitudeTag(a.AssignedAltitudeFt)} {units.FormatSpeedTag(a.GroundSpeedKt)}\n{a.Type}{(a.Lateral == LateralMode.Heading && a.AssignedHeadingMag is { } h ? $" H{h:000}" : "")}", brush);
+            var flying = a.Phase is FlightPhase.Airborne or FlightPhase.Approach;
+            var level = units.FormatAltitudeTag(a.AssignedAltitudeFt);
+            var before = $"{a.Callsign}\n{units.FormatAltitudeTag(a.AltitudeFt)}{trend}";
+            // 没有指定航向时留 H---，点它就能下航向
+            var heading = a.Lateral == LateralMode.Heading && a.AssignedHeadingMag is { } h ? $"H{h:000}" : flying ? "H---" : "";
+            var upToHeading = $"{before}{level} {units.FormatSpeedTag(a.GroundSpeedKt)}\n{a.Type} ";
+            var text = Text(upToHeading + heading, brush);
+            var start = before.Length;
             if (_highlighted.Contains(a))
             {
-                var level = units.FormatAltitudeTag(a.AssignedAltitudeFt);
-                var start = a.Callsign.Length + 1 + units.FormatAltitudeTag(a.AltitudeFt).Length + trend.Length;
                 text.SetForegroundBrush(Brush("Brush.Scope.Highlight"), start, level.Length);
                 text.SetFontWeight(FontWeight.Bold, start, level.Length);
             }
-            Rect box = default;
-            foreach (var offset in LabelOffsets)
+            var size = new Size(text.Width, text.Height);
+            if (!ManualLabels || !_labelOffsets.TryGetValue(a, out var place))
             {
-                box = new Rect(at + offset, new Size(text.Width, text.Height));
-                if (!placed.Any(box.Intersects) && !symbols.Any(box.Intersects)) break;
+                place = default;
+                foreach (var offset in LabelOffsets)
+                {
+                    place = offset;
+                    var candidate = new Rect(at + place, size);
+                    if (!placed.Any(candidate.Intersects) && !symbols.Any(candidate.Intersects)) break;
+                }
+                _labelOffsets[a] = place;
             }
+            var box = new Rect(at + place, size);
             placed.Add(box);
             var anchor = new Point(Math.Clamp(at.X, box.Left, box.Right), Math.Clamp(at.Y, box.Top, box.Bottom));
             dc.DrawLine(Pen("Brush.Scope.Boundary"), at, anchor);
             dc.DrawText(text, box.Position);
             _hitBoxes.Add((box, a));
+            if (!flying) continue;
+            AddField(LabelField.Altitude, start, level.Length);
+            AddField(LabelField.Heading, upToHeading.Length, heading.Length);
+
+            void AddField(LabelField field, int from, int length)
+            {
+                if (text.BuildHighlightGeometry(box.Position, from, length)?.Bounds is not { } area) return;
+                _fields.Add((area.Inflate(new Thickness(2, 0)), a, field));
+                if (_hover == (a, field)) dc.DrawLine(pen, area.BottomLeft, area.BottomRight);
+            }
         }
     }
 
@@ -359,7 +440,7 @@ public sealed class RadarScope : Control
         dc.DrawLine(Pen("Brush.Target", 1.5), from, to);
         if (fix is not null) dc.DrawEllipse(null, Pen("Brush.Target", 1.5), to, 8, 8);
         var distance = Geo.DistanceNm(a.Position, target);
-        var label = fix is null ? $"{HeadingTo(a, target):000}°  {distance:0.0} NM" : $"直飞 {fix.Name}  {distance:0.0} NM";
+        var label = fix is null ? $"{HeadingTo(a, target):000}°  {distance:0.0} NM" : L.F($"直飞 {fix.Name}  {distance:0.0} NM");
         var text = Text(label, "Brush.Text", 12);
         var box = new Rect(to + new Point(14, -24), new Size(text.Width + 12, text.Height + 6));
         dc.DrawRectangle(Brush("Brush.Bg.Control"), Pen("Brush.Target"), box);
@@ -398,11 +479,12 @@ public sealed class RadarScope : Control
         return found;
     }
 
-    private Aircraft? HitTest(Point at)
+    private Aircraft? HitTest(Point at, out bool label)
     {
+        label = false;
         // 符号优先于标牌
         foreach (var (box, a) in _hitBoxes) if (box.Width == 12 && box.Inflate(3).Contains(at)) return a;
-        foreach (var (box, a) in _hitBoxes) if (box.Contains(at)) return a;
+        foreach (var (box, a) in _hitBoxes) if (box.Contains(at)) { label = true; return a; }
         return null;
     }
 
@@ -411,11 +493,13 @@ public sealed class RadarScope : Control
         base.OnPointerPressed(e);
         // 任何键按下都会自动捕获指针，所以要自己记住是哪个键在拖
         var button = e.GetCurrentPoint(this).Properties.PointerUpdateKind.GetMouseButton();
-        if (button == MouseButton.Middle && _button == MouseButton.None && HitTest(e.GetPosition(this)) is { } marked) { ToggleHighlight(marked); e.Handled = true; return; }
+        if (button == MouseButton.Middle && _button == MouseButton.None && HitTest(e.GetPosition(this), out _) is { } marked) { ToggleHighlight(marked); e.Handled = true; return; }
         if (_button != MouseButton.None || button is not (MouseButton.Left or MouseButton.Right)) return;
         _pressed = _pointer = e.GetPosition(this);
         _centerAtPress = _center;
-        _hit = button == MouseButton.Left ? HitTest(_pressed) : null; // 右键只平移
+        _hitLabel = false;
+        _hit = button == MouseButton.Left ? HitTest(_pressed, out _hitLabel) : null; // 右键只平移
+        if (_hit is not null) _labelAtPress = _labelOffsets.GetValueOrDefault(_hit);
         if (_hit is not null && e.ClickCount == 2) { CenterOn(_hit.Position); return; }
         _button = button;
         e.Pointer.Capture(this);
@@ -425,11 +509,12 @@ public sealed class RadarScope : Control
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        if (_button == MouseButton.None) return;
         _pointer = e.GetPosition(this);
+        if (_button == MouseButton.None) { Hover(_pointer); return; }
         if (_drag == Drag.None && Point.Distance(_pointer, _pressed) > 5)
         {
-            if (_hit is { Phase: not FlightPhase.Pending, OnGround: false } a)
+            if (ManualLabels && _hitLabel) _drag = Drag.Label;
+            else if (_hit is { Phase: not FlightPhase.Pending, OnGround: false } a)
             {
                 if (a != Selected) AircraftPicked?.Invoke(a);
                 _drag = Drag.Vector;
@@ -442,6 +527,7 @@ public sealed class RadarScope : Control
             _center = new(_centerAtPress.Lat + d.Y / 60 / _scale, _centerAtPress.Lon - d.X / 60 / _scale / Math.Cos(_centerAtPress.Lat * Math.PI / 180));
             InvalidateMap();
         }
+        else if (_drag == Drag.Label) { _labelOffsets[_hit!] = _labelAtPress + (_pointer - _pressed); InvalidateVisual(); }
         else if (_drag == Drag.Vector) InvalidateVisual();
     }
 
@@ -453,7 +539,14 @@ public sealed class RadarScope : Control
         _drag = Drag.None;
         _button = MouseButton.None;
         e.Pointer.Capture(null);
-        if (drag == Drag.None) { if (button == MouseButton.Left) AircraftPicked?.Invoke(_hit); }
+        if (drag == Drag.None) {
+            if (button == MouseButton.Left)
+            {
+                var field = FieldAt(_pressed);
+                AircraftPicked?.Invoke(_hit);
+                if (field is { } f && f.Aircraft == _hit) LabelFieldPicked?.Invoke(f.Aircraft, f.Field, f.Box);
+            }
+        }
         else if (drag == Drag.Vector && Selected is { } a)
             CommandDrawn?.Invoke(a, SnapFix(_pointer) is { } fix ? $"DCT {fix.Name}" : $"FH {HeadingTo(a, Unproject(_pointer)):000}");
         InvalidateVisual();
@@ -467,10 +560,11 @@ public sealed class RadarScope : Control
         InvalidateVisual();
     }
 
-    /// <summary>取消正在拖的引导线；没有在拖返回 false。</summary>
+    /// <summary>取消正在拖的引导线或标牌（标牌回原处）；没有在拖返回 false。</summary>
     public bool CancelDrag()
     {
-        if (_drag != Drag.Vector) return false;
+        if (_drag is not (Drag.Vector or Drag.Label)) return false;
+        if (_drag == Drag.Label) _labelOffsets[_hit!] = _labelAtPress;
         _drag = Drag.None;
         _button = MouseButton.None;
         _hit = null;

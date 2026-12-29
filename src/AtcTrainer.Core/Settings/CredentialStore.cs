@@ -64,7 +64,7 @@ public static class CredentialStore
         if (OperatingSystem.IsWindows())
         {
             var plain = Encoding.UTF8.GetBytes(password);
-            try { WinWrite(Service, Dpapi(plain, Entropy(machine), protect: true) ?? throw new IOException("无法加密密码。")); }
+            try { WinWrite(Service, Dpapi(plain, Entropy(machine), protect: true) ?? throw new IOException(L.T("无法加密密码。"))); }
             finally { CryptographicOperations.ZeroMemory(plain); }
         }
         else if (OperatingSystem.IsMacOS()) Keychain(Service, MachineAccount(machine), password, read: false);
@@ -74,7 +74,7 @@ public static class CredentialStore
             SecretTool(["clear", "service", Service, "account", Account], null);
             SecretTool(["store", "--label=" + Label, .. Attributes(machine)], password);
         }
-        else throw new IOException("当前平台尚未启用系统凭据保存。");
+        else throw new IOException(L.T("当前平台尚未启用系统凭据保存。"));
     }
 
     private static void Delete()
@@ -113,7 +113,7 @@ public static class CredentialStore
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException) { }
         if (string.IsNullOrWhiteSpace(id) || id.All(c => c is '0' or '-'))
-            throw new IOException("无法确定本机标识，不能保存密码。");
+            throw new IOException(L.T("无法确定本机标识，不能保存密码。"));
         return id.Trim().ToLowerInvariant();
     }
 
@@ -202,7 +202,7 @@ public static class CredentialStore
         if (!CredRead(target, CredTypeGeneric, 0, out var pointer))
         {
             if (Marshal.GetLastWin32Error() == ErrorNotFound) return null;
-            throw new IOException("无法读取 Windows 凭据管理器。");
+            throw new IOException(L.T("无法读取 Windows 凭据管理器。"));
         }
         try
         {
@@ -225,7 +225,7 @@ public static class CredentialStore
                 Type = CredTypeGeneric, TargetName = target, UserName = Account, Comment = Label,
                 CredentialBlobSize = (uint)blob.Length, CredentialBlob = memory, Persist = CredPersistLocalMachine
             };
-            if (!CredWrite(ref credential, 0)) throw new IOException("无法保存 Windows 凭据。");
+            if (!CredWrite(ref credential, 0)) throw new IOException(L.T("无法保存 Windows 凭据。"));
         }
         finally { Marshal.FreeHGlobal(memory); }
     }
@@ -233,7 +233,7 @@ public static class CredentialStore
     private static void WinDelete(string target)
     {
         if (!CredDelete(target, CredTypeGeneric, 0) && Marshal.GetLastWin32Error() != ErrorNotFound)
-            throw new IOException("无法删除 Windows 凭据。");
+            throw new IOException(L.T("无法删除 Windows 凭据。"));
     }
 
     // —— macOS：钥匙串 ——
@@ -271,7 +271,7 @@ public static class CredentialStore
             if (read)
             {
                 if (status == ErrSecItemNotFound) return null;
-                if (status != 0) throw new IOException("无法读取系统钥匙串。");
+                if (status != 0) throw new IOException(L.T("无法读取系统钥匙串。"));
                 var bytes = new byte[length];
                 Marshal.Copy(data, bytes, 0, bytes.Length);
                 try { return Encoding.UTF8.GetString(bytes); }
@@ -279,8 +279,8 @@ public static class CredentialStore
             }
             if (password is null)
             {
-                if (status == 0 && SecKeychainItemDelete(item) != 0) throw new IOException("无法清除系统钥匙串。");
-                if (status != 0 && status != ErrSecItemNotFound) throw new IOException("无法访问系统钥匙串。");
+                if (status == 0 && SecKeychainItemDelete(item) != 0) throw new IOException(L.T("无法清除系统钥匙串。"));
+                if (status != 0 && status != ErrSecItemNotFound) throw new IOException(L.T("无法访问系统钥匙串。"));
                 return null;
             }
             var secret = Encoding.UTF8.GetBytes(password);
@@ -293,7 +293,7 @@ public static class CredentialStore
                         (uint)account.Length, account, (uint)secret.Length, secret, out var added);
                     if (added != IntPtr.Zero) CFRelease(added);
                 }
-                if (status != 0) throw new IOException("系统钥匙串拒绝保存密码。");
+                if (status != 0) throw new IOException(L.T("系统钥匙串拒绝保存密码。"));
                 return null;
             }
             finally { CryptographicOperations.ZeroMemory(secret); }
@@ -317,9 +317,9 @@ public static class CredentialStore
             try
             {
                 if (status == ErrSecItemNotFound) return;
-                if (status != 0) throw new IOException("无法访问系统钥匙串。");
-                if (deleted == MaxDeletes) throw new IOException("系统钥匙串中的同名条目未能全部清除。");
-                if (SecKeychainItemDelete(item) != 0) throw new IOException("无法清除系统钥匙串。");
+                if (status != 0) throw new IOException(L.T("无法访问系统钥匙串。"));
+                if (deleted == MaxDeletes) throw new IOException(L.T("系统钥匙串中的同名条目未能全部清除。"));
+                if (SecKeychainItemDelete(item) != 0) throw new IOException(L.T("无法清除系统钥匙串。"));
             }
             finally { if (item != IntPtr.Zero) CFRelease(item); }
         }
@@ -339,19 +339,19 @@ public static class CredentialStore
         };
         foreach (var arg in args) start.ArgumentList.Add(arg);
         Process process;
-        try { process = Process.Start(start) ?? throw new IOException("无法启动系统凭据库。"); }
-        catch (System.ComponentModel.Win32Exception) { throw new IOException("未找到 secret-tool，无法使用系统凭据库。"); }
+        try { process = Process.Start(start) ?? throw new IOException(L.T("无法启动系统凭据库。")); }
+        catch (System.ComponentModel.Win32Exception) { throw new IOException(L.T("未找到 secret-tool，无法使用系统凭据库。")); }
         using (process)
         {
             if (input is not null) process.StandardInput.Write(input);
             process.StandardInput.Close();
             var output = process.StandardOutput.ReadToEndAsync();
             var error = process.StandardError.ReadToEndAsync();
-            if (!process.WaitForExit(10000)) { process.Kill(); throw new IOException("系统凭据库访问超时。"); }
+            if (!process.WaitForExit(10000)) { process.Kill(); throw new IOException(L.T("系统凭据库访问超时。")); }
             var notFound = process.ExitCode == 1 && args[0] is "lookup" or "clear"
                 && string.IsNullOrWhiteSpace(error.GetAwaiter().GetResult());
             if (notFound) return null;
-            if (process.ExitCode != 0) throw new IOException("系统凭据库不可用。");
+            if (process.ExitCode != 0) throw new IOException(L.T("系统凭据库不可用。"));
             return args[0] == "lookup" ? output.GetAwaiter().GetResult().TrimEnd('\r', '\n') : null;
         }
     }

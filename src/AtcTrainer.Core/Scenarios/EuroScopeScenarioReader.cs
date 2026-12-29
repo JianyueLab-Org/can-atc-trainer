@@ -42,12 +42,12 @@ internal sealed class EuroScopeScenarioReader
         }
 
         if (!_recognized)
-            return new Scenario { Name = name, Warnings = ["这不是 EuroScope 剧本：没有找到任何剧本内容（航空器、ILS、AIRPORT_ALT 等）。"] };
-        if (_aircraft.Count == 0) _warnings.Add("剧本里没有航空器。");
+            return new Scenario { Name = name, Warnings = [L.T("这不是 EuroScope 剧本：没有找到任何剧本内容（航空器、ILS、AIRPORT_ALT 等）。")] };
+        if (_aircraft.Count == 0) _warnings.Add(L.T("剧本里没有航空器。"));
 
         var aircraft = _aircraft.Select(Finish).ToList();
         foreach (var group in _aircraft.GroupBy(d => d.Value.Callsign).Where(g => g.Count() > 1))
-            _warnings.Add($"呼号 {group.Key} 重复出现（第 {string.Join("、", group.Select(d => d.Line))} 行）。");
+            _warnings.Add(L.F($"呼号 {group.Key} 重复出现（第 {string.Join("、", group.Select(d => d.Line))} 行）。"));
 
         var airport = InferAirport(aircraft);
         return new Scenario
@@ -59,7 +59,7 @@ internal sealed class EuroScopeScenarioReader
         };
     }
 
-    private void Warn(int number, string text) => _warnings.Add($"第 {number} 行：{text}");
+    private void Warn(int number, string text) => _warnings.Add(L.F($"第 {number} 行：{text}"));
 
     private void ReadLine(int number, string line)
     {
@@ -109,7 +109,7 @@ internal sealed class EuroScopeScenarioReader
                 _recognized = true;
                 if (_current is null)
                 {
-                    if (!_skipBlock) Warn(number, $"不属于任何航空器，已跳过：{line}");
+                    if (!_skipBlock) Warn(number, L.F($"不属于任何航空器，已跳过：{line}"));
                     return;
                 }
                 ReadProperty(number, line, key, f, _current);
@@ -117,13 +117,13 @@ internal sealed class EuroScopeScenarioReader
             default:
                 if (_skipBlock) return;
                 Keep(line);
-                Warn(number, $"不认识的内容，原样保留：{line}");
+                Warn(number, L.F($"不认识的内容，原样保留：{line}"));
                 return;
         }
     }
 
     /// <summary>格式不对的行：说明并跳过。</summary>
-    private void Bad(int number, string line) => Warn(number, $"格式不对，已跳过：{line}");
+    private void Bad(int number, string line) => Warn(number, L.F($"格式不对，已跳过：{line}"));
 
     private void Keep(string line) => (_current?.Extra ?? _header).Add(line);
 
@@ -135,7 +135,7 @@ internal sealed class EuroScopeScenarioReader
         if (callsign.Length == 0 || f.Length < 7 || !Coordinates.TryParse(f[4], f[5], out var position) || !TryNumber(f[6], out var altitude))
         {
             _skipBlock = true; // 后面的 $FP、$ROUTE 也没有意义了
-            Warn(number, $"航空器位置无法识别，整架跳过：{line}");
+            Warn(number, L.F($"航空器位置无法识别，整架跳过：{line}"));
             return;
         }
         _skipBlock = false;
@@ -162,7 +162,7 @@ internal sealed class EuroScopeScenarioReader
     {
         if (_current is not null && _current.Value.Callsign.Equals(callsign, StringComparison.OrdinalIgnoreCase)) return _current;
         var found = _aircraft.LastOrDefault(d => d.Value.Callsign.Equals(callsign, StringComparison.OrdinalIgnoreCase));
-        if (found is null && !_skipBlock) Warn(number, $"找不到航空器 {callsign}，已跳过：{line}");
+        if (found is null && !_skipBlock) Warn(number, L.F($"找不到航空器 {callsign}，已跳过：{line}"));
         return found;
     }
 
@@ -201,7 +201,7 @@ internal sealed class EuroScopeScenarioReader
                 return;
             case "REQALT" when Field(f, 1).Length > 0: // 指定航路点的高度要求，不解释
                 draft.Extra.Add(line);
-                Warn(number, $"带航路点的 REQALT 不支持，原样保留：{line}");
+                Warn(number, L.F($"带航路点的 REQALT 不支持，原样保留：{line}"));
                 return;
             case "INITIALPSEUDOPILOT":
                 draft.Value = draft.Value with { InitialPseudoPilot = Field(f, 1) };

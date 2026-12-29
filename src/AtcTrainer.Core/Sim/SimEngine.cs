@@ -107,7 +107,7 @@ public sealed partial class SimEngine
         var warnings = new List<string>();
         foreach (var source in scenario.Aircraft)
         {
-            if (Exists(source.Callsign)) warnings.Add($"{source.Callsign}：呼号重复，只保留第一架。");
+            if (Exists(source.Callsign)) warnings.Add(L.F($"{source.Callsign}：呼号重复，只保留第一架。"));
             else Create(source, warnings);
         }
         foreach (var ac in _aircraft.Where(a => a.SpawnAt <= Time).ToArray()) Enter(ac);
@@ -182,11 +182,11 @@ public sealed partial class SimEngine
         ac.Route = Legs(p);
         ac.Lateral = LateralMode.Route;
         var missing = p.Tokens.Where(t => t.Leg is null).Select(t => t.Name).ToArray();
-        if (missing.Length > 0) warnings?.Add($"{ac.Callsign}：找不到航路点 {string.Join(' ', missing)}。");
+        if (missing.Length > 0) warnings?.Add(L.F($"{ac.Callsign}：找不到航路点 {string.Join(' ', missing)}。"));
         if (p.RouteRunwayId is { } id)
         {
             ac.AssignedRunway = p.RouteRunway = LookupRunway(ac, id);
-            if (p.RouteRunway is null) warnings?.Add($"{ac.Callsign}：找不到跑道 {id}，不能自动进近。");
+            if (p.RouteRunway is null) warnings?.Add(L.F($"{ac.Callsign}：找不到跑道 {id}，不能自动进近。"));
         }
     }
 
@@ -311,7 +311,7 @@ public sealed partial class SimEngine
     /// <summary>加一架机；StartMinutes 从现在算起。呼号已存在时抛 ArgumentException。</summary>
     public Aircraft Add(ScenarioAircraft aircraft)
     {
-        if (Exists(aircraft.Callsign)) throw new ArgumentException($"呼号 {aircraft.Callsign} 已存在。");
+        if (Exists(aircraft.Callsign)) throw new ArgumentException(L.F($"呼号 {aircraft.Callsign} 已存在。"));
         var ac = Create(aircraft, null);
         if (ac.SpawnAt <= Time) Enter(ac);
         UpdateStatus(ac);
@@ -380,14 +380,14 @@ public sealed partial class SimEngine
             if (Parse(part, target) is not { } item) return CommandResult.Fail(Unknown(part));
             if (!item.Command.Global)
             {
-                if (target is null) return CommandResult.Fail($"{item.Command.Names[0]} 需要先选择航空器。");
-                if (!_pilots.ContainsKey(target)) return CommandResult.Fail($"{target.Callsign} 已不在场。");
+                if (target is null) return CommandResult.Fail(L.F($"{item.Command.Names[0]} 需要先选择航空器。"));
+                if (!_pilots.ContainsKey(target)) return CommandResult.Fail(L.F($"{target.Callsign} 已不在场。"));
             }
             if (item.Command.Validate?.Invoke(Context(target, item)) is { } error)
-                return CommandResult.Fail($"{item.Command.Names[0]}：{error}（用法：{item.Command.Usage}）");
+                return CommandResult.Fail(L.F($"{item.Command.Names[0]}：{error}（用法：{L.T(item.Command.Usage)}）"));
             parsed.Add(item);
         }
-        if (parsed.Count == 0) return CommandResult.Fail("没有输入指令。");
+        if (parsed.Count == 0) return CommandResult.Fail(L.T("没有输入指令。"));
 
         var batch = ++_batch;
         double? delay = null;
@@ -395,14 +395,14 @@ public sealed partial class SimEngine
         foreach (var item in parsed)
         {
             // 同一批里前面的 DEL 会让目标机消失
-            if (!item.Command.Global && !_pilots.ContainsKey(target!)) return Failure($"{target!.Callsign} 已不在场。");
+            if (!item.Command.Global && !_pilots.ContainsKey(target!)) return Failure(L.F($"{target!.Callsign} 已不在场。"));
             var delayed = !item.Command.Global && item.Command.Delayable && UseReactionDelay
                 && target!.Phase != FlightPhase.Pending && target.ReactionDelay.Max > 0;
             if (delayed)
             {
                 delay ??= target!.ReactionDelay.Min + Random.NextDouble() * (target.ReactionDelay.Max - target.ReactionDelay.Min);
                 Enqueue(target!, item, batch, delay.Value);
-                replies.Add($"{item.Text}（约 {delay:0} 秒后执行）");
+                replies.Add(L.F($"{item.Text}（约 {delay:0} 秒后执行）"));
                 continue;
             }
             // 立即执行的新指令同样作废排队中的同类旧指令
@@ -426,7 +426,7 @@ public sealed partial class SimEngine
     private static string Unknown(string part)
     {
         var name = part.Trim().Split(' ')[0].ToUpperInvariant();
-        return BuiltInCommands.Unsupported.TryGetValue(name, out var reason) ? $"{name} 不支持：{reason}" : $"未知指令：{part}";
+        return BuiltInCommands.Unsupported.TryGetValue(name, out var reason) ? L.F($"{name} 不支持：{L.T(reason)}") : L.F($"未知指令：{part}");
     }
 
     [GeneratedRegex(@"^((AT|WAIT|DELAY)\s+\S+\s+)*(SAYF?|REMARKS)\s", RegexOptions.IgnoreCase)] private static partial Regex FreeText();
@@ -490,7 +490,7 @@ public sealed partial class SimEngine
             p.Queue.RemoveAt(0);
             CountPending(ac, p);
             var result = InUnits(q.Units, () => q.Command.Execute(new CommandContext(this, ac, q.Args, q.RawArgs)));
-            if (!result.Ok) Say(ac, $"无法执行 {q.Text}：{result.Message}");
+            if (!result.Ok) Say(ac, L.F($"无法执行 {q.Text}：{result.Message}"));
             if (!_pilots.ContainsKey(ac)) return;
         }
     }
