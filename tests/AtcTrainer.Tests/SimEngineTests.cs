@@ -224,6 +224,30 @@ public class SimEngineTests
         Assert.InRange(Math.Abs(Geo.CrossTrackNm(Ils36L.Threshold, course, ac.Position)), 0, 0.03);
     }
 
+    /// <summary>从上方截获：报了截获就应该真在下滑道上，之后一直压住，不带着高度往下跟。</summary>
+    [Theory]
+    [InlineData(20, 700, 210)]
+    [InlineData(14, 1500, 210)]
+    [InlineData(14, 4000, 210)]
+    [InlineData(10, 700, 180)]
+    [InlineData(10, 2400, 180)]
+    [InlineData(7, 700, 160)]
+    public void CapturedMeansOnTheGlideslope(double distance, double high, double speed)
+    {
+        static double Path(double nm) => 115 + 50 + nm * 6076.12 * Math.Tan(3 * Math.PI / 180);
+        var (sim, ac) = Start(Plane() with { Position = OnFinal(distance), AltitudeFt = Path(distance) + high, SpeedKt = speed, HeadingTrue = Ils36L.HeadingTrue });
+        Ok(sim, ac, "PH, ILS 36L");
+        var worst = 0.0;
+        for (var i = 0; i < 900 && ac.Phase != FlightPhase.Rollout; i++)
+        {
+            Run(sim, 1);
+            var before = -Geo.AlongTrackNm(Ils36L.Threshold, Ils36L.HeadingTrue, ac.Position);
+            if (ac.GlideslopeCaptured && before > 0) worst = Math.Max(worst, ac.AltitudeFt - Path(before));
+        }
+        Assert.Equal(FlightPhase.Rollout, ac.Phase);
+        Assert.InRange(worst, 0, 160);
+    }
+
     [Fact]
     public void EstimatedFixTimesMatchTheFlight()
     {
