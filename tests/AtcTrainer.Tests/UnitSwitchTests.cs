@@ -69,8 +69,20 @@ public sealed class UnitSwitchTests : IDisposable
             Assert.True(units.TryParseSpeed(text, out var value), text);
             Assert.Equal(knots, value, 6);
         }
-        foreach (var text in new[] { "", "M", "-900M", "ABCM", "99999M", "99999FT" }) Assert.False(units.TryParseAltitude(text, out _), text);
-        foreach (var text in new[] { "", "KMH", "0KM/H", "800KT", "2000KMH" }) Assert.False(units.TryParseSpeed(text, out _), text);
+        foreach (var text in new[] { "", "M", "-900M", "ABCM", "9999999999M", "9999999999FT" }) Assert.False(units.TryParseAltitude(text, out _), text);
+        foreach (var text in new[] { "", "KMH", "0KM/H", "0KT", "9999999999KMH" }) Assert.False(units.TryParseSpeed(text, out _), text);
+    }
+
+    /// <summary>高度层表以上还能一档一档加减，不会跳回表顶。</summary>
+    [Fact]
+    public void MetricStepsContinueAboveTheTable()
+    {
+        var units = new Host().Find("M", "KM/H");
+        units.TryParseAltitude("14900M", out var top);
+        var up = units.StepAltitude(top, 2);
+        Assert.Equal("16100", units.FormatAltitude(up));
+        Assert.Equal("14900", units.FormatAltitude(units.StepAltitude(up, -2)));
+        Assert.Equal("14300", units.FormatAltitude(units.StepAltitude(up, -3)));
     }
 
     [Fact]

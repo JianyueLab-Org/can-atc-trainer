@@ -6,9 +6,10 @@ public static class Atmosphere
     private const double A0 = 661.479; // 海平面音速，节
 
     private static double Theta(double feet) => feet < 36089 ? 1 - 6.8756e-6 * feet : 0.75187;
+    /// <summary>高度可以随便填，超过 100000 英尺按 100000 算，免得气压趋近 0 时算出无穷大。</summary>
     private static double Delta(double feet) => feet < 36089
         ? Math.Pow(1 - 6.8756e-6 * feet, 5.2559)
-        : 0.22336 * Math.Exp((36089 - feet) / 20806);
+        : 0.22336 * Math.Exp((36089 - Math.Min(feet, 100000)) / 20806);
 
     public static double IasToMach(double ias, double feet)
     {

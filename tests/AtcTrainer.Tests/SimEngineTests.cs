@@ -248,6 +248,53 @@ public class SimEngineTests
         Assert.InRange(worst, 0, 160);
     }
 
+    /// <summary>教员填多少就是多少：不按机型性能、机场标高或升限拒绝，也不悄悄改小。</summary>
+    [Theory]
+    [InlineData("SLN 600, CMN 80000FT", 600, 80000)]
+    [InlineData("SLN 50, CMN 9000", 50, 9000)]
+    [InlineData("SLN 900, CMN 0", 900, 0)]
+    [InlineData("SLN 999999999, CMN 999999999", 999999999, 999999999)]
+    [InlineData("SLN 1, CMN 99999", 1, 99999)]
+    public void AnyAltitudeAndSpeedIsFlown(string command, double knots, double feet)
+    {
+        var (sim, ac) = Start(Plane());
+        Ok(sim, ac, command);
+        Run(sim, 60);
+        Assert.Equal((knots, feet), (ac.IasKt, ac.AltitudeFt));
+        foreach (var v in new[] { ac.Position.Lat, ac.Position.Lon, ac.GroundSpeedKt, ac.TrackTrue, ac.HeadingTrue, ac.PitchDeg, ac.BankDeg }) Assert.True(double.IsFinite(v));
+        sim.Snapshot();
+    }
+
+    [Fact]
+    public void AnyRateAndMachIsAccepted()
+    {
+        var (sim, ac) = Start(Plane());
+        Ok(sim, ac, "C 60000FT, VS 20000, M 1.5");
+        double top = 0, fastest = 0;
+        for (var i = 0; i < 900; i++) { Run(sim, 1); top = Math.Max(top, ac.AltitudeFt); fastest = Math.Max(fastest, ac.VerticalSpeedFpm); }
+        Assert.InRange(top, 59990, 60010);
+        Assert.InRange(fastest, 15000, 20001);
+        Assert.Equal(1.5, ac.AssignedMach);
+    }
+
+    /// <summary>原来的速度指令到 4.5 海里取消；之后再指定的照飞到落地。</summary>
+    [Fact]
+    public void SpeedGivenOnShortFinalIsKept()
+    {
+        var (sim, ac) = Start(Plane() with { Position = OnFinal(10), AltitudeFt = 3000, SpeedKt = 200, HeadingTrue = Ils36L.HeadingTrue });
+        Ok(sim, ac, "ILS 36L, S 200");
+        double Before() => -Geo.AlongTrackNm(Ils36L.Threshold, Ils36L.HeadingTrue, ac.Position);
+        while (Before() > 4.6) Run(sim, 1);
+        Assert.Equal(200, ac.IasKt, 1.0);
+        while (Before() > 4) Run(sim, 1);
+        Assert.Null(ac.AssignedIasKt);
+        Ok(sim, ac, "S 220");
+        while (Before() > 0.3) Run(sim, 1);
+        Assert.Equal(220, ac.IasKt, 1.0);
+        for (var i = 0; i < 60 && ac.Phase != FlightPhase.Rollout; i++) Run(sim, 1);
+        Assert.Equal(FlightPhase.Rollout, ac.Phase);
+    }
+
     [Fact]
     public void EstimatedFixTimesMatchTheFlight()
     {
@@ -327,7 +374,7 @@ public class SimEngineTests
     public void BatchIsAllOrNothing()
     {
         var (sim, ac) = Start(Plane());
-        Assert.False(sim.Execute(ac, "FH 090, C 999999").Ok);
+        Assert.False(sim.Execute(ac, "FH 090, C ABC").Ok);
         Assert.False(sim.Execute(ac, "FH 090; NOPE").Ok);
         Assert.False(sim.Execute(ac, "FH 361").Ok);
         Assert.Null(ac.AssignedHeadingMag);
@@ -491,7 +538,6 @@ public class SimEngineTests
         Assert.Equal(TransponderMode.ModeC, ac.Transponder);
         Assert.Equal(210, ac.IasKt, 1.0);
         Assert.False(sim.Execute(ac, "SQ 2189").Ok);
-        Assert.False(sim.Execute(ac, "S 90").Ok);
         Ok(sim, ac, "EX");
         Assert.True(ac.Expedite);
         Ok(sim, ac, "EX");

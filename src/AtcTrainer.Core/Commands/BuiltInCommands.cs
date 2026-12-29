@@ -83,7 +83,7 @@ public static partial class BuiltInCommands
             x.Aircraft!.AssignedVsFpm = fpm > 0 ? fpm : null;
             x.Aircraft.Expedite = false;
             return Ok(fpm > 0 ? L.F($"升降率 {fpm:0}") : L.T("升降率恢复正常"));
-        }, x => x.Args.Count == 1 && Number(x.Args[0]) is { } v && Math.Abs(v) is 0 or (>= 100 and <= 6000) ? null : L.T("升降率要在 100 到 6000 之间，或 0"));
+        }, x => x.Args.Count == 1 && Number(x.Args[0]) is > -1e9 and < 1e9 ? null : L.T("升降率不对"));
         Add("EX", "EX", "加速升降（升降率提高一半），到达高度后自动取消；再发一次取消", Vertical, x =>
         {
             x.Aircraft!.Expedite = !x.Aircraft.Expedite;
@@ -92,7 +92,7 @@ public static partial class BuiltInCommands
         }, NoArgs);
 
         // —— 速度 ——
-        Add("S SPD SPEED DS IS SL SLOW", "S 210 [航路点]", "指定表速，0 恢复正常；写了航路点则过点后恢复正常。五边最后 4.5 海里仍会减到进近速度", Speed, AssignSpeed, SpeedError);
+        Add("S SPD SPEED DS IS SL SLOW", "S 210 [航路点]", "指定表速，0 恢复正常；写了航路点则过点后恢复正常。到五边最后 4.5 海里会取消并减到进近速度，之后可再指定", Speed, AssignSpeed, SpeedError);
         Add("M MACH", "M .78", "指定马赫数，也可写 78", Speed, x =>
         {
             x.Aircraft!.AssignedMach = Mach(x.Args[0]);
@@ -100,7 +100,7 @@ public static partial class BuiltInCommands
             x.Aircraft.AutoSpeed = false;
             x.Sim.DropTriggers(x.Aircraft, "spd");
             return Ok(L.F($"马赫 {Mach(x.Args[0]):0.00}"));
-        }, x => x.Args.Count == 1 && Mach(x.Args[0]) is >= 0.3 and <= 0.92 ? null : L.T("马赫数要在 0.30 到 0.92 之间"));
+        }, x => x.Args.Count == 1 && Mach(x.Args[0]) is > 0 and < 1e6 ? null : L.T("马赫数不对"));
         Add("NS RNS", "NS", "恢复正常速度", Speed, NormalSpeed, NoArgs);
 
         // —— 应答机 ——
@@ -346,7 +346,6 @@ public static partial class BuiltInCommands
         if (Landing(x) is { } error) return Fail(error);
         if (ac.GlideslopeCaptured) return Fail(L.T("已在下滑道上，先取消进近（XAPP）或复飞（GA）"));
         x.Sim.Units.TryParseAltitude(x.Args[0], out var feet);
-        if (feet < x.Sim.Scenario.AirportElevationFt) return Fail(L.T("低于机场标高"));
         if (direction > 0 && feet < ac.AltitudeFt - 50) return Fail(L.F($"{Alt(x.Sim, feet)} 低于当前高度，下降用 D"));
         if (direction < 0 && feet > ac.AltitudeFt + 50) return Fail(L.F($"{Alt(x.Sim, feet)} 高于当前高度，上升用 C"));
         StopAutoAltitude(x);

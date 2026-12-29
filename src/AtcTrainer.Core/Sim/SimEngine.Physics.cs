@@ -11,6 +11,8 @@ public sealed partial class SimEngine
     private const double FeetPerNm = 6076.12;
     private const double MaxBank = 25;
     private const double ThresholdCrossingFt = 50;
+    /// <summary>五边上从这里开始减到进近速度。</summary>
+    private const double FinalSpeedNm = 4.5;
     private static readonly double GlideTan = Math.Tan(3 * Rad);
     private long _accumulator;
 
@@ -234,6 +236,11 @@ public sealed partial class SimEngine
             Say(ac, L.F($"已截获 ILS{runway.Id} 航向道"));
         }
 
+        if (!p.FinalSpeed && before < FinalSpeedNm)
+        {
+            p.FinalSpeed = true;
+            ac.AssignedIasKt = ac.AssignedMach = null;
+        }
         if (p.Pattern is not null && before is > 0.1 and < 0.5 && (Math.Abs(offset) > 0.06 || ac.AltitudeFt > GlidePath(before) + 250))
         {
             GoAround(ac, null);
@@ -368,11 +375,13 @@ public sealed partial class SimEngine
     }
 
     /// <summary>3 度下降线对应的下降率。</summary>
-    private static double NormalDescent(Aircraft ac) => ac.GroundSpeedKt * 5.3;
+    private static double NormalDescent(Aircraft ac) => Math.Max(60, ac.GroundSpeedKt) * 5.3;
 
     private void ClimbOrDescend(Aircraft ac, Pilot p)
     {
         double target;
+        // 指定的升降率特别大时，变化和改平也相应加快
+        var quick = Math.Max(1, Math.Abs(ac.AssignedVsFpm ?? 0) / 6000);
         if (ac.GlideslopeCaptured || CaptureFromAbove(ac)) target = GlideRate(ac);
         else
         {
@@ -389,11 +398,12 @@ public sealed partial class SimEngine
             var climb = delta > 0;
             var limit = ac.AssignedVsFpm is { } vs ? Math.Abs(vs) : climb ? p.Perf.Fpm(true, ac.AltitudeFt) * (ac.Expedite ? 1.5 : 1) : DescentRate(ac, p);
             // 改平曲线：越接近目标越慢，升降率变化不超过约 75 英尺/分/秒，保证不过冲
-            limit = Math.Min(limit, Math.Sqrt(9000 * Math.Abs(delta) + 90000) - 300);
+            limit = Math.Min(limit, Math.Sqrt(9000 * quick * Math.Abs(delta) + 90000) - 300);
             target = climb ? limit : -limit;
         }
         // 平时柔和；加速升降、下滑道、起飞和复飞要快些
-        var change = ac.Expedite || ac.LocalizerCaptured || (target > 0 && ac.AltitudeFt < Scenario.AirportElevationFt + 3000) ? 200 : 80;
+        double change = ac.Expedite || ac.LocalizerCaptured || (target > 0 && ac.AltitudeFt < Scenario.AirportElevationFt + 3000) ? 200 : 80;
+        change *= quick;
         ac.VerticalSpeedFpm += Math.Clamp(target - ac.VerticalSpeedFpm, -change * Step, change * Step);
         ac.AltitudeFt += ac.VerticalSpeedFpm * Step / 60;
         var path = ac.VerticalSpeedFpm / (Math.Max(ac.GroundSpeedKt, 60) * 101.27) / Rad;
@@ -409,10 +419,9 @@ public sealed partial class SimEngine
 
     private double TargetIas(Aircraft ac, Pilot p)
     {
-        // 最后几海里一律减到进近速度，不管指定了多少
-        if (ac.LocalizerCaptured && ToThreshold(ac) < 4.5) return p.Perf.ApproachIas;
         var assigned = ac.AssignedMach is { } mach ? Atmosphere.MachToIas(mach, ac.AltitudeFt) : ac.AssignedIasKt;
-        return assigned is { } ias ? Math.Clamp(ias, p.Perf.ApproachIas, p.Perf.MaxIas) : AutoIas(ac, p);
+        // 教员指定多少就飞多少，不按机型性能限制
+        return assigned ?? (ac.LocalizerCaptured && ToThreshold(ac) < FinalSpeedNm ? p.Perf.ApproachIas : AutoIas(ac, p));
     }
 
     private double AutoIas(Aircraft ac, Pilot p)
@@ -460,7 +469,7 @@ public sealed partial class SimEngine
     {
         if (ac.GlideslopeCaptured) ac.AssignedAltitudeFt = Math.Round(ac.AltitudeFt / 100) * 100;
         ac.LocalizerCaptured = ac.GlideslopeCaptured = false;
-        _pilots[ac].TooHighReported = _pilots[ac].LocalizerOnly = false;
+        _pilots[ac].TooHighReported = _pilots[ac].LocalizerOnly = _pilots[ac].FinalSpeed = false;
         _pilots[ac].STurns = 0;
         ac.AssignedRunway = null;
         if (ac.Phase == FlightPhase.Approach) ac.Phase = FlightPhase.Airborne;

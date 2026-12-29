@@ -22,10 +22,14 @@ public static class MetricLevels
     public static double ToMetres(double feet) => Interpolate(feet, l => l.Feet, l => l.Metres, 0.3048);
     public static double ToFeet(double metres) => Interpolate(metres, l => l.Metres, l => l.Feet, 1 / 0.3048);
 
-    /// <summary>沿高度层表走 steps 档；不在表上时第一步先到相邻的层。到表的两端为止。</summary>
+    /// <summary>沿高度层表走 steps 档；不在表上时第一步先到相邻的层。最低到 0，表顶以上每 600 米一档。</summary>
     public static double Step(double feet, int steps)
     {
         const double tolerance = 30;
+        if (steps == 0) return feet;
+        var top = Table[^1];
+        for (; steps > 0 && feet >= top.Feet - tolerance; steps--) feet = ToFeet(top.Metres + (Math.Floor((ToMetres(feet) - top.Metres) / 600 + 0.02) + 1) * 600);
+        for (; steps < 0 && feet > top.Feet + tolerance; steps++) feet = ToFeet(top.Metres + (Math.Ceiling((ToMetres(feet) - top.Metres) / 600 - 0.02) - 1) * 600);
         if (steps == 0) return feet;
         var index = steps > 0
             ? Table.TakeWhile(l => l.Feet <= feet + tolerance).Count() - 1 + steps
