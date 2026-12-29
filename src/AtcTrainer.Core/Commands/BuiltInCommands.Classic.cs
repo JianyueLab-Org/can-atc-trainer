@@ -320,13 +320,6 @@ public static partial class BuiltInCommands
         _ => L.T("速度不对")
     };
 
-    private static string? SpeedRange(CommandContext x, double knots)
-    {
-        var perf = x.Sim.PilotOf(x.Aircraft!).Perf;
-        return knots < perf.ApproachIas - 1 ? L.F($"低于 {x.Aircraft!.Type} 最低速度 {Spd(x.Sim, perf.ApproachIas)}")
-            : knots > perf.MaxIas + 1 ? L.F($"超过 {x.Aircraft!.Type} 最大速度 {Spd(x.Sim, perf.MaxIas)}") : null;
-    }
-
     private static CommandResult NormalSpeed(CommandContext x)
     {
         x.Aircraft!.AssignedIasKt = x.Aircraft.AssignedMach = null;
@@ -341,7 +334,6 @@ public static partial class BuiltInCommands
         if (x.Args[0] == "0") return NormalSpeed(x);
         var ac = x.Aircraft!;
         x.Sim.Units.TryParseSpeed(x.Args[0], out var knots);
-        if (SpeedRange(x, knots) is { } error) return Fail(error);
         x.Sim.DropTriggers(ac, "spd");
         ac.AssignedIasKt = knots;
         ac.AssignedMach = null;
@@ -356,8 +348,8 @@ public static partial class BuiltInCommands
 
     private static string? CrossFixError(CommandContext x) =>
         x.Args.Count is not (2 or 3) ? L.T("要写航路点和高度")
-        : AheadError(x, x.Args[0]) ?? (!x.Sim.Units.TryParseAltitude(x.Args[1], out var feet) || feet < x.Sim.Scenario.AirportElevationFt ? L.T("高度不对")
-        : x.Args.Count == 2 ? null : x.Sim.Units.TryParseSpeed(x.Args[2], out var knots) ? SpeedRange(x, knots) : L.T("速度不对"));
+        : AheadError(x, x.Args[0]) ?? (!x.Sim.Units.TryParseAltitude(x.Args[1], out _) ? L.T("高度不对")
+        : x.Args.Count == 2 ? null : x.Sim.Units.TryParseSpeed(x.Args[2], out _) ? null : L.T("速度不对"));
 
     private static CommandResult CrossFix(CommandContext x)
     {
@@ -383,7 +375,7 @@ public static partial class BuiltInCommands
         double? limit = x.Args.Count == 1 && x.Sim.Units.TryParseAltitude(x.Args[0], out var feet) ? feet : null;
         // 上升时“不低于”不拦着机组，只有“不高于”和“正好”要先改平
         var planned = ac.Route.Skip(ac.RouteIndex).Where(l => l.Altitude is { } a && (down || a.Kind != '+'))
-            .Select(l => new Crossing(l, down ? Math.Max(l.Altitude!.Value.Feet, limit ?? 0) : Math.Min(l.Altitude!.Value.Feet, limit ?? 60000), null, down) { FromProcedure = true }).ToList();
+            .Select(l => new Crossing(l, down ? Math.Max(l.Altitude!.Value.Feet, limit ?? 0) : Math.Min(l.Altitude!.Value.Feet, limit ?? double.MaxValue), null, down) { FromProcedure = true }).ToList();
         if (planned.Count == 0) return Fail(down ? L.T("前方航路没有程序高度，请用 CFIX 逐点指定，或用 AD 自动下高") : L.T("前方航路没有要改平的程序高度，直接用 C 上升"));
         StopAutoAltitude(x);
         x.Sim.PilotOf(ac).Crossings.AddRange(planned);

@@ -36,7 +36,7 @@ public class UnitTests
     [InlineData("")]
     [InlineData("-100")]
     [InlineData("ABC")]
-    [InlineData("99999")]
+    [InlineData("99999999999")]
     public void RejectsBadAltitude(string text)
     {
         Assert.False(FeetKnots.Instance.TryParseAltitude(text, out _));
@@ -71,7 +71,7 @@ public class UnitTests
         Assert.Equal(27600, m.StepAltitude(27000, 1));  // 层间先对齐
         Assert.Equal(26600, m.StepAltitude(27000, -1));
         Assert.Equal(0, m.StepAltitude(500, -5));
-        Assert.Equal(48900, m.StepAltitude(48900, 3));
+        Assert.Equal("16700", m.FormatAltitude(m.StepAltitude(48900, 3))); // 表顶以上每 600 米一档
         Assert.Equal("084", m.FormatAltitudeTag(27600));
         Assert.Equal("085", m.FormatSpeedTag(459));
     }

@@ -61,7 +61,6 @@ public static partial class BuiltInCommands
         if (ac.Lateral == LateralMode.Pattern) return Fail(L.T("在起落航线上"));
         var floor = x.Sim.AutoFloorFt;
         if (x.Args.Count == 1) x.Sim.Units.TryParseAltitude(x.Args[0], out floor);
-        if (floor < x.Sim.Scenario.AirportElevationFt) return Fail(L.T("低于机场标高"));
         if (x.Sim.RemainingNm(ac, x.Sim.PilotOf(ac)) is not { } distance) return Fail(L.T("不知道落地跑道或目的地，请先指定进近跑道"));
         x.Sim.StartAutoDescent(ac, floor);
         return Ok(L.F($"自动下高到 {Alt(x.Sim, floor)}，还有 {distance:0} 海里"));

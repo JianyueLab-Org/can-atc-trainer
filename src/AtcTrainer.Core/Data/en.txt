@@ -20,7 +20,6 @@ AAP [跑道]	AAP [runway]
 只能不写或写 OFF	Use no argument, or OFF
 已在下滑道上	Already on the glideslope
 在起落航线上	In the traffic pattern
-低于机场标高	Below airport elevation
 不知道落地跑道或目的地，请先指定进近跑道	Landing runway or destination unknown; assign an approach runway first
 自动下高到 {0}，还有 {1:0} 海里	Auto descent to {0}, {1:0} NM to go
 自动下高没有打开	Auto descent is not on
@@ -195,8 +194,6 @@ REMARKS 文字	REMARKS text
 次数要在 1 到 20 之间	Count must be between 1 and 20
 要写 4 位 0-7 的编码	Give a 4-digit code using 0-7
 找不到航路点 {0}	Fix {0} not found
-低于 {0} 最低速度 {1}	Below {0} minimum speed {1}
-超过 {0} 最大速度 {1}	Above {0} maximum speed {1}
 恢复正常速度	Resuming normal speed
 速度 {0}	Speed {0}
 速度 {0}，过 {1} 后恢复正常	Speed {0}, back to normal after {1}
@@ -278,14 +275,14 @@ GA [高度]	GA [altitude]
 上升或下降到高度	Climb or descend to an altitude
 指定升降率（英尺 / 分），0 恢复正常；到达高度后自动取消	Set vertical rate (ft/min), 0 for normal; ends at the assigned altitude
 升降率 {0:0}	Vertical rate {0:0}
-升降率要在 100 到 6000 之间，或 0	Rate must be 0 or between 100 and 6000
+升降率不对	Invalid rate
 加速升降（升降率提高一半），到达高度后自动取消；再发一次取消	Expedite (rate up by half) until the assigned altitude; send again to cancel
 取消加速升降	Expedite cancelled
 S 210 [航路点]	S 210 [fix]
-指定表速，0 恢复正常；写了航路点则过点后恢复正常。五边最后 4.5 海里仍会减到进近速度	Set IAS, 0 for normal; with a fix, back to normal after it. Still slows to approach speed in the last 4.5 NM
+指定表速，0 恢复正常；写了航路点则过点后恢复正常。到五边最后 4.5 海里会取消并减到进近速度，之后可再指定	Set IAS, 0 for normal; with a fix, back to normal after it. Dropped for approach speed at 4.5 NM final; can be set again after that
 指定马赫数，也可写 78	Set Mach, also written 78
 马赫 {0:0.00}	Mach {0:0.00}
-马赫数要在 0.30 到 0.92 之间	Mach must be between 0.30 and 0.92
+马赫数不对	Invalid Mach
 应答机编码	Squawk code
 应答机 {0}	Squawk {0}
 应答机 C 模式	Transponder mode C

@@ -34,7 +34,7 @@ public sealed class MetresKmh : IUnitSystem
         }
         else if (!UnitText.TryNumber(text.EndsWith('M') ? text[..^1] : text, out metres)) return false;
         feet = MetricLevels.ToFeet(metres);
-        return feet <= 60000;
+        return true;
     }
 
     public bool TryParseSpeed(string text, out double knots)
@@ -44,7 +44,7 @@ public sealed class MetresKmh : IUnitSystem
         if (text.EndsWith("KM/H")) text = text[..^4];
         else if (text.EndsWith("KMH")) text = text[..^3];
         knots = UnitText.TryNumber(text, out var kmh) ? kmh / KmhPerKnot : 0;
-        return knots is > 0 and <= 700;
+        return knots > 0;
     }
 
     public double StepAltitude(double feet, int steps) => MetricLevels.Step(feet, steps);

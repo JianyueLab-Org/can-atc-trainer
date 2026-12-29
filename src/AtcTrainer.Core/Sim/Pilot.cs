@@ -63,6 +63,8 @@ internal sealed class Pilot
     public PatternState? Pattern { get; set; }
     /// <summary>只许可加入航向道（JFAC），不下滑。</summary>
     public bool LocalizerOnly { get; set; }
+    /// <summary>到最后 4.5 海里时已取消过原来的速度指令；之后再指定的照飞。</summary>
+    public bool FinalSpeed { get; set; }
     /// <summary>还要转多少度的 360 度盘旋。</summary>
     public double CircleRemaining { get; set; }
     /// <summary>五边 S 弯还剩几个半弯，和当前偏向（右为 1）。</summary>

@@ -14,6 +14,7 @@ CAN 教员台：Avalonia 12.1 + .NET 10。用户用中文交流；界面源文�
 - 调试模式可自定义服务器：非 publish 编译默认开，publish 默认关。
 - 界面直角、深色、紧凑，无系统标题栏。
 
+- 高度、速度、升降率、马赫数不设上下限，不按机型性能或机场标高拒绝，也不悄悄改小：教员填多少就飞多少。
 - 以后淘汰 EuroScope：导航数据和底图以 can-controller-client（`ControllerClientFolder`、`NavDataFolder`、`ControllerProfile`）为主，`.sct` 只是可选。NavData 不得再分发，不要放进仓库或安装包。
 - 连正式服务器不要拦截、不要反复提醒。
 
