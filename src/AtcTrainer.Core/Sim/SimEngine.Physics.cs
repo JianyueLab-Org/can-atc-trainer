@@ -253,8 +253,8 @@ public sealed partial class SimEngine
         else if (!ac.GlideslopeCaptured)
         {
             var glide = GlidePath(before);
-            // 略低或偏高都截获，越远允许偏高越多；再高的由 CaptureFromAbove 先追下来
-            if (ac.AltitudeFt >= glide - 100 && ac.AltitudeFt <= glide + Math.Clamp(before * 120, 300, 800))
+            // 真正到了下滑道附近才算截获；偏高的由 CaptureFromAbove 先追下来，免得报了截获却还高着
+            if (ac.AltitudeFt >= glide - 100 && ac.AltitudeFt <= glide + (before < 2 ? 300 : 150))
             {
                 ac.GlideslopeCaptured = true;
                 ac.AssignedVsFpm = null;
@@ -350,7 +350,12 @@ public sealed partial class SimEngine
 
     /// <summary>已在航向道上、比下滑道高：机组会自己加大下降率从上方截获，不受指定高度限制。</summary>
     private bool CaptureFromAbove(Aircraft ac) => !_pilots[ac].LocalizerOnly && ac is { LocalizerCaptured: true, GlideslopeCaptured: false }
-        && ToThreshold(ac) is > 1 and < 20 and var before && ac.AltitudeFt - GlidePath(before) is > 0 and <= 2500;
+        && ToThreshold(ac) is > 1 and < 35 and var before
+        && ac.AltitudeFt - GlidePath(before) is > 0 and var high && high <= (before < 20 ? Math.Clamp(before * 350, 2500, 4500) : 800);
+
+    /// <summary>沿下滑道飞的升降率，加上修正：偏高最多多下 1500 英尺 / 分（离地 1000 英尺以下 1000），偏低则下得缓一些。</summary>
+    private double GlideRate(Aircraft ac) => -ac.GroundSpeedKt * GlideTan * FeetPerNm / 60
+        - Math.Clamp((ac.AltitudeFt - GlidePath(ToThreshold(ac))) * 8, -500, ac.AltitudeFt < Scenario.AirportElevationFt + 1000 ? 1000 : 1500);
 
     /// <summary>没有指定时的下降率：不陡于 3 度；同时要减速就减半，慢下来才下得动。</summary>
     private double DescentRate(Aircraft ac, Pilot p)
@@ -368,10 +373,7 @@ public sealed partial class SimEngine
     private void ClimbOrDescend(Aircraft ac, Pilot p)
     {
         double target;
-        if (ac.GlideslopeCaptured)
-            target = -ac.GroundSpeedKt * GlideTan * FeetPerNm / 60 + Math.Clamp((GlidePath(ToThreshold(ac)) - ac.AltitudeFt) * 8, -1000, 500);
-        else if (CaptureFromAbove(ac))
-            target = -ac.GroundSpeedKt * GlideTan * FeetPerNm / 60 - Math.Clamp(ac.AltitudeFt - GlidePath(ToThreshold(ac)), 700, 1300);
+        if (ac.GlideslopeCaptured || CaptureFromAbove(ac)) target = GlideRate(ac);
         else
         {
             var delta = ac.AssignedAltitudeFt - ac.AltitudeFt;
